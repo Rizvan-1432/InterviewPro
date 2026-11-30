@@ -1,5 +1,13 @@
 import { useState } from 'react';
-import { getDefaultAdminKey, setAdminKey, setApiBase } from '../api';
+import {
+  fetchHealth,
+  getAdminKey,
+  getDefaultAdminKey,
+  getDefaultApiUrl,
+  pingAdmin,
+  setAdminKey,
+  setApiBase,
+} from '../api';
 
 function isLocalDevMachine(): boolean {
   const h = window.location.hostname;
@@ -32,9 +40,11 @@ export function ConnectionPanel({
   const persistConnectionFields = () => {
     const url =
       apiUrl.trim() ||
+      getDefaultApiUrl() ||
       (import.meta.env.DEV ? '/api' : isLocalDevMachine() ? 'http://localhost:3000' : '');
     if (url) setApiBase(url);
-    setAdminKey(adminKey.trim());
+    const key = adminKey.trim() || getDefaultAdminKey();
+    if (key) setAdminKey(key);
   };
 
   const apply = () => {
