@@ -45,7 +45,7 @@
 
 Проверка в браузере:
 
-- `https://ТВОЙ-СЕРВИС.onrender.com/health` → `{"status":"ok",...}`
+- `https://ТВОЙ-СЕРВИС.onrender.com/health` → `{"status":"ok","adminKeyConfigured":true,...}` — если `false`, задай `ADMIN_API_KEY` и **Redeploy**
 - `curl -H "x-admin-key: ВАШ_КЛЮЧ" https://…/admin/ping` → `ok`
 
 На бесплатном тарифе сервис «засыпает» — первый запрос после простоя 30–60 с.

@@ -4,6 +4,10 @@ import { Controller, Get } from '@nestjs/common';
 export class HealthController {
   @Get('health')
   health() {
-    return { status: 'ok', service: 'interviewpro-api' };
+    return {
+      status: 'ok',
+      service: 'interviewpro-api',
+      adminKeyConfigured: Boolean(process.env.ADMIN_API_KEY?.trim()),
+    };
   }
 }
