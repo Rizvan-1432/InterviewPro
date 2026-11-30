@@ -5,7 +5,18 @@ import reactRefresh from 'eslint-plugin-react-refresh';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['dist', 'node_modules', 'apps/mobile', 'apps/api', 'apps/admin', 'apps/api/dist', 'apps/admin/dist'] },
+  {
+    ignores: [
+      'dist',
+      'dev-dist',
+      'node_modules',
+      'apps/mobile',
+      'apps/api',
+      'apps/admin',
+      'apps/api/dist',
+      'apps/admin/dist',
+    ],
+  },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     files: ['**/*.{ts,tsx}'],

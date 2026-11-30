@@ -4,7 +4,7 @@
 
 1. **PostgreSQL** — бесплатно [Neon](https://neon.tech) (скопируй `DATABASE_URL`).
 2. **API (NestJS)** — бесплатный tier [Render](https://render.com) или [Railway](https://railway.app).
-3. **Учебное приложение** — проект Vercel из **корня** репозитория.
+3. **Учебное приложение** — проект Vercel из **корня** репозитория (команда [lessonshtml5-4866s-projects](https://vercel.com/lessonshtml5-4866s-projects): см. **`docs/VERCEL_TEAM.md`**).
 4. **Админка** — **второй** проект Vercel, Root Directory: `apps/admin`.
 
 На обоих фронтах в Vercel задай переменную:
