@@ -22,7 +22,9 @@
 
 1. **Service worker (PWA)** — раньше подменял `/admin` на главный `index.html`. В `vite.config.ts` добавлен `navigateFallbackDenylist: [/^\\/admin/]`. После деплоя: жёсткое обновление (закрой PWA и зайди снова) или Chrome → Очистить данные сайта.
 2. **Сборка** — нужен `npm run build:vercel` (в `vercel.json`), чтобы в `dist/admin` лежала админка.
-3. URL: **`https://interviewpro-gamma.vercel.app/admin`** (тот же домен, что у Visit).
+3. URL: **`https://interviewpro-gamma.vercel.app/admin/index.html`** (без `?` в конце).
+4. **Не** смотрите проект Vercel **`admin`** на скриншоте (отдельный деплой, Build Failed) — нужен только **interviewpro** → Visit + `/admin/index.html`.
+5. Если всё ещё тренажёр: Chrome → настройки сайта → **очистить данные** (старый service worker).
 
 ### Ошибка: «22 deployment files», `added 68 packages`, сборка admin падает
 

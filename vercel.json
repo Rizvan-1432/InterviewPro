@@ -7,5 +7,11 @@
     { "source": "/admin", "destination": "/admin/index.html", "permanent": false },
     { "source": "/admin/", "destination": "/admin/index.html", "permanent": false }
   ],
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+  "rewrites": [{ "source": "/((?!admin).*)", "destination": "/index.html" }],
+  "headers": [
+    {
+      "source": "/admin/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "no-store, must-revalidate" }]
+    }
+  ]
 }
