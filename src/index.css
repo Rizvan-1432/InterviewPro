@@ -737,7 +737,6 @@ select {
 .app-logo {
   display: block;
   flex-shrink: 0;
-  object-fit: cover;
   border-radius: 12px;
   box-shadow: 0 8px 24px -6px var(--accent-glow);
 }
