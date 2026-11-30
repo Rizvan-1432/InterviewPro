@@ -1,0 +1,103 @@
+# Сервер (API) и база данных в облаке
+
+На **Vercel** живут только сайт (тренажёр + `/admin`). **NestJS** и **PostgreSQL** поднимаются на **Render** по файлу **`render.yaml`** в корне репозитория.
+
+## Что получится
+
+| Компонент | Где | Зачем |
+|-----------|-----|--------|
+| PostgreSQL | Render (`interviewpro-db`) | Вопросы из админки |
+| API NestJS | Render (`interviewpro-api`) | REST + `x-admin-key` |
+| Фронт | Vercel (`interviewpro`) | Уже задеплоен |
+
+Альтернатива БД: [Neon](https://neon.tech) — тогда в Render только Web Service, `DATABASE_URL` вручную из Neon.
+
+---
+
+## Шаг 1 — Blueprint на Render
+
+1. [render.com](https://render.com) → войти через GitHub.
+2. **New** → **Blueprint**.
+3. Репозиторий **Rizvan-1432/InterviewPro**, ветка **main** — Render подхватит `render.yaml` из корня.
+   Прямо: [New Blueprint](https://dashboard.render.com/blueprints/new) → **Connect repository** → InterviewPro.
+4. **Apply** — создадутся **interviewpro-db** и **interviewpro-api** (первая сборка 5–15 мин).
+
+Сборка: `npm run build:api:render` (миграции Prisma + build Nest + seed вопросов).
+
+---
+
+## Шаг 2 — Переменные API на Render
+
+Открой **interviewpro-api** → **Environment**.
+
+| Переменная | Значение |
+|------------|----------|
+| `DATABASE_URL` | Уже от базы (не трогать) |
+| `ADMIN_API_KEY` | Свой секрет, напр. `openssl rand -hex 32` — **тот же** вводите в админке |
+| `CORS_ORIGINS` | `https://interviewpro-gamma.vercel.app` (через запятую, если несколько доменов) |
+
+Для проверки можно временно:  
+`ADMIN_API_KEY=change-me-local-admin-key` — **только не для публичного продакшена**.
+
+**Save** → **Manual Deploy** (если нужно перезапустить).
+
+Проверка в браузере:
+
+- `https://ТВОЙ-СЕРВИС.onrender.com/health` → `{"status":"ok",...}`
+- `curl -H "x-admin-key: ВАШ_КЛЮЧ" https://…/admin/ping` → `ok`
+
+На бесплатном тарифе сервис «засыпает» — первый запрос после простоя 30–60 с.
+
+---
+
+## Шаг 3 — Связать Vercel с API
+
+Проект **interviewpro** на Vercel → **Settings** → **Environment Variables**:
+
+| Имя | Значение |
+|-----|----------|
+| `VITE_API_URL` | `https://interviewpro-api.onrender.com` (ваш URL Render **без** `/` в конце) |
+
+Окружения: **Production** (и Preview по желанию). **Redeploy** production.
+
+После redeploy:
+
+- Тренажёр: **Профиль → Обновить каталог с сервера**
+- Админка `…/admin/index.html`: **URL API** = тот же `https://…onrender.com`, **ключ** = ваш `ADMIN_API_KEY` → **Сохранить и загрузить вопросы**
+
+---
+
+## Шаг 4 — Локально (как раньше)
+
+Docker Postgres на **5433**:
+
+```bash
+cp apps/api/.env.example apps/api/.env
+npm run db:up
+npm run db:setup
+npm run dev:stack
+```
+
+Облако локально не нужно.
+
+---
+
+## Команды из корня репозитория
+
+```bash
+npm run build:api:render   # как на Render: migrate + build + seed
+npm run start:prod -w @interviewpro/api
+```
+
+---
+
+## Ошибки
+
+| Симптом | Решение |
+|---------|---------|
+| Админка: API ошибка на Vercel | Нет `VITE_API_URL` или redeploy после добавления |
+| Ключ не принимается | `ADMIN_API_KEY` на Render ≠ значение в форме админки |
+| CORS / Failed to fetch | Добавить точный origin в `CORS_ORIGINS` |
+| Пустой каталог | Логи сборки Render: упал `seed`; вручную: `DATABASE_URL=… npm run seed -w @interviewpro/api` |
+
+См. также [DEPLOY.md](./DEPLOY.md), [VERCEL_TEAM.md](./VERCEL_TEAM.md).

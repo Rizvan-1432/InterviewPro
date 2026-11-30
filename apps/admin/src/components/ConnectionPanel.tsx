@@ -1,5 +1,10 @@
 import { useState } from 'react';
-import { fetchHealth, getAdminKey, getDefaultAdminKey, pingAdmin, setAdminKey, setApiBase } from '../api';
+import { getDefaultAdminKey, setAdminKey, setApiBase } from '../api';
+
+function isLocalDevMachine(): boolean {
+  const h = window.location.hostname;
+  return h === 'localhost' || h === '127.0.0.1';
+}
 
 type ConnectionPanelProps = {
   apiUrl: string;
@@ -24,9 +29,16 @@ export function ConnectionPanel({
 }: ConnectionPanelProps) {
   const [checking, setChecking] = useState(false);
 
-  const apply = () => {
-    setApiBase(apiUrl.trim() || (import.meta.env.DEV ? '/api' : 'http://localhost:3000'));
+  const persistConnectionFields = () => {
+    const url =
+      apiUrl.trim() ||
+      (import.meta.env.DEV ? '/api' : isLocalDevMachine() ? 'http://localhost:3000' : '');
+    if (url) setApiBase(url);
     setAdminKey(adminKey.trim());
+  };
+
+  const apply = () => {
+    persistConnectionFields();
     onApplied();
     void runCheck();
   };
@@ -34,6 +46,7 @@ export function ConnectionPanel({
   const runCheck = async () => {
     setChecking(true);
     try {
+      persistConnectionFields();
       await onCheck();
     } finally {
       setChecking(false);
@@ -53,8 +66,18 @@ export function ConnectionPanel({
         </button>
       </div>
       <p className="admin__hint">
-        В разработке оставь <strong>URL пустым</strong> — админка ходит на API через прокси{' '}
-        <code>/api</code>. Ключ должен совпадать с <code>ADMIN_API_KEY</code> в <code>apps/api/.env</code>.
+        {import.meta.env.DEV ? (
+          <>
+            В разработке оставь <strong>URL пустым</strong> — админка ходит на API через прокси{' '}
+            <code>/api</code>. Ключ — как <code>ADMIN_API_KEY</code> в <code>apps/api/.env</code>.
+          </>
+        ) : (
+          <>
+            На <strong>Vercel</strong> нужен реальный <strong>URL API</strong> (Render/Railway). Ключ{' '}
+            <code>change-me-local-admin-key</code> работает только если API запущен локально у тебя на Mac — с
+            телефона/Vercel не сработает без своего сервера.
+          </>
+        )}
       </p>
       <div className="field">
         <label htmlFor="api-url">URL API (необязательно локально)</label>

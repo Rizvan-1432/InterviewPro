@@ -53,6 +53,7 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
         /** Без navigateFallback: иначе SW подменяет /admin на тренажёр */
         navigateFallback: undefined,
+        navigateFallbackDenylist: [/^\/admin(\/|$)/],
         globIgnores: ['admin/**', '**/admin/**'],
       },
       devOptions: {

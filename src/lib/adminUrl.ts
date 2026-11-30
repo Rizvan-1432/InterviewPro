@@ -11,11 +11,7 @@ export function getAdminPanelUrl(): string {
   return '/admin/index.html';
 }
 
-/** Перед переходом в админку снимаем SW тренажёра (иначе в кэше открывается приложение). */
-export async function openAdminPanel(): Promise<void> {
-  if ('serviceWorker' in navigator) {
-    const regs = await navigator.serviceWorker.getRegistrations();
-    await Promise.all(regs.map((r) => r.unregister()));
-  }
+/** Переход на /admin/index.html (отдельный PWA, не кэш тренажёра). */
+export function openAdminPanel(): void {
   window.location.assign(getAdminPanelUrl());
 }

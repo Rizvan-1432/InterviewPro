@@ -12,16 +12,37 @@ export type QuestionRow = {
 const STORAGE_KEY = 'interviewpro-admin-key';
 const STORAGE_URL = 'interviewpro-admin-api-url';
 
+function isLocalDevMachine(): boolean {
+  if (typeof window === 'undefined') return false;
+  const h = window.location.hostname;
+  return h === 'localhost' || h === '127.0.0.1';
+}
+
+function isLoopbackApiUrl(url: string): boolean {
+  try {
+    const u = new URL(url);
+    return u.hostname === 'localhost' || u.hostname === '127.0.0.1';
+  } catch {
+    return false;
+  }
+}
+
 /** В dev по умолчанию прокси Vite → localhost:3000 (см. vite.config.ts). */
 export function getApiBase(): string {
   const fromStorage = localStorage.getItem(STORAGE_URL)?.trim();
   // В dev прокси надёжнее прямого :3000 (CORS, mixed content)
-  if (fromStorage && !(import.meta.env.DEV && fromStorage === 'http://localhost:3000')) {
+  if (
+    fromStorage &&
+    !(import.meta.env.DEV && fromStorage === 'http://localhost:3000') &&
+    !( !isLocalDevMachine() && isLoopbackApiUrl(fromStorage) )
+  ) {
     return fromStorage.replace(/\/$/, '');
   }
   if (import.meta.env.DEV) return '/api';
   const fromEnv = import.meta.env.VITE_API_URL?.trim();
-  return (fromEnv || 'http://localhost:3000').replace(/\/$/, '');
+  if (fromEnv) return fromEnv.replace(/\/$/, '');
+  if (isLocalDevMachine()) return 'http://localhost:3000';
+  return '';
 }
 
 export function setApiBase(url: string) {
@@ -43,8 +64,17 @@ export function getDefaultAdminKey(): string {
 }
 
 function networkErrorMessage(): string {
+  const base = getApiBase();
+  if (!base) {
+    return [
+      'API не настроен.',
+      'На Vercel укажите URL задеплоенного NestJS API (Render/Railway), не localhost.',
+      'Ключ должен совпадать с ADMIN_API_KEY на сервере API.',
+    ].join('\n');
+  }
   return [
     'API недоступен (Failed to fetch).',
+    `Сейчас: ${base}`,
     '1) Postgres: npm run db:up',
     '2) Таблицы: npm run db:setup',
     '3) API: npm run dev:api',
@@ -76,14 +106,17 @@ async function parseError(res: Response): Promise<string> {
 }
 
 export async function fetchHealth(): Promise<boolean> {
-  const res = await request(`${getApiBase()}/health`);
+  const base = getApiBase();
+  if (!base) return false;
+  const res = await request(`${base}/health`);
   return res.ok;
 }
 
 export async function pingAdmin(): Promise<boolean> {
+  const base = getApiBase();
   const key = getAdminKey().trim();
-  if (!key) return false;
-  const res = await request(`${getApiBase()}/admin/ping`, {
+  if (!base || !key) return false;
+  const res = await request(`${base}/admin/ping`, {
     headers: { 'x-admin-key': key },
   });
   return res.ok;

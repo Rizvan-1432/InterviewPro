@@ -138,14 +138,12 @@ export function ProfilePage({
           Обновить каталог с сервера
         </button>
         <p className="profile-catalog__admin-hint">
-          Админку нельзя установить как отдельное приложение — только открыть в браузере.
+          В открывшейся вкладке: «Установить приложение» → ярлык <strong>IP Admin</strong>.
         </p>
         <button
           type="button"
           className="btn btn--ghost btn--ghost-inset profile-catalog__admin"
-          onClick={() => {
-            void openAdminPanel();
-          }}
+          onClick={() => openAdminPanel()}
         >
           Открыть админку каталога
         </button>

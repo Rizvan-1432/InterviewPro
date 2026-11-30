@@ -10,13 +10,25 @@
 |--------|-----------|------------|
 | **interviewpro** | [interviewpro](https://vercel.com/lessonshtml5-4866s-projects/interviewpro) | Тренажёр + **админка** на том же домене |
 
-**Прод:** https://interviewpro-lessonshtml5-4866s-projects.vercel.app  
+**Прод (публичный, без логина Vercel):** https://interviewpro-gamma.vercel.app  
 
-**Админка:** `https://…vercel.app/admin` (или **Профиль → «Открыть админку каталога»**).  
+**Админка:** https://interviewpro-gamma.vercel.app/admin/index.html (или **Профиль → «Открыть админку каталога»**).
+
+URL команды `interviewpro-lessonshtml5-4866s-projects.vercel.app` сейчас ведёт на **Vercel SSO** (Deployment Protection) — с телефона часто кажется, что «сайта нет». Для пользователей используйте **gamma** или отключите защиту в [Deployment Protection](https://vercel.com/lessonshtml5-4866s-projects/interviewpro/settings/deployment-protection).
+
+### 404 NOT_FOUND («This page doesn’t exist», `fra1::…`)
+
+| Симптом | Причина | Что делать |
+|--------|---------|------------|
+| 404 на **team**-домене | SSO / защита деплоя | Открыть **interviewpro-gamma.vercel.app** или снять защиту |
+| 404 на **`/admin/manifest.webmanifest`**, **`/admin/sw.js`** | На проде ещё **старая** сборка (файлы не залиты) | Push в `main` → Redeploy **interviewpro** |
+| 404 на отдельном проекте **`admin-….vercel.app`** | Старый деплой удалён | Не использовать; только **`/admin`** на **interviewpro** |
+| Админка **работает**, установка PWA — нет | Manifest 404 | После деплоя проверить: manifest → **200** |  
 
 Отдельный проект `admin` на Vercel **не обязателен** — в production админка собирается в `dist/admin` (`npm run build:vercel`).
 
-В админке укажите **URL API** (Render/Railway) и **ADMIN_API_KEY** (как в `apps/api/.env`).
+**API + БД:** один раз поднять по [DEPLOY_API_DB.md](./DEPLOY_API_DB.md) (`render.yaml` → Render).  
+В Vercel: **`VITE_API_URL`** = `https://…onrender.com`. В админке — тот же URL и **`ADMIN_API_KEY`** с Render.
 
 ### По `/admin` открывается тренажёр, а не админка
 
@@ -26,9 +38,19 @@
 4. **Не** смотрите проект Vercel **`admin`** на скриншоте (отдельный деплой, Build Failed) — нужен только **interviewpro** → Visit + `/admin/index.html`.
 5. Если всё ещё тренажёр: Chrome → настройки сайта → **очистить данные** (старый service worker).
 
-### «Это приложение нельзя установить» на странице админки
+### Установить админку как отдельное приложение (PWA)
 
-**Нормально.** Админка **не** ставится на экран как PWA (нет отдельного manifest). Устанавливай только **тренажёр** с главной (`/`). Админку открывай в браузере: `/admin/index.html` или **Профиль → Открыть админку** в установленном тренажёре.
+После деплоя сборки с `build:vercel` на `/admin/index.html` есть **свой** `manifest.webmanifest` и `sw.js` (scope `/admin/`, ярлык **IP Admin**).
+
+1. Открой в **Chrome/Safari** (лучше не из уже установленного тренажёра):  
+   `https://…vercel.app/admin/index.html`
+2. Меню → **«Установить приложение»** / **«На экран Домой»**.
+3. Тренажёр ставится отдельно с **`/`** (InterviewPro), админка — с **`/admin/`** (IP Admin).
+
+Проверка:  
+`curl -sI https://…/admin/manifest.webmanifest` → **200**, не 404.
+
+Старый кэш: если в HTML админки ещё есть скрипт `unregister()` для service worker или нет `<link rel="manifest" href="/admin/manifest.webmanifest">` — задеплойте свежий `main` (Redeploy **interviewpro**).
 
 ### Ошибка: «22 deployment files», `added 68 packages`, сборка admin падает
 
@@ -101,8 +123,8 @@ npm run vercel:deploy:app
 
 На API (Render) в `CORS_ORIGINS` достаточно одного origin приложения:
 
-`https://interviewpro-lessonshtml5-4866s-projects.vercel.app`
+`https://interviewpro-gamma.vercel.app`
 
-(админка на том же домене, путь `/admin`)
+(при необходимости добавьте и team-URL после отключения SSO; админка — тот же домен, путь `/admin`)
 
 Подробнее: [DEPLOY.md](./DEPLOY.md).

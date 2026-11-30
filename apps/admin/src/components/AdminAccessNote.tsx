@@ -1,4 +1,4 @@
-/** Подсказка: админка — веб-страница, не отдельное PWA. */
+/** Как установить админку как отдельное PWA. */
 export function AdminAccessNote() {
   const appUrl =
     typeof window !== 'undefined'
@@ -6,16 +6,15 @@ export function AdminAccessNote() {
       : 'https://interviewpro-gamma.vercel.app/';
 
   return (
-    <section className="panel panel--info admin-access-note" aria-label="Как открывать админку">
-      <h2 className="panel__title">Админку нельзя «установить» как приложение</h2>
+    <section className="panel panel--info admin-access-note" aria-label="Установка админки">
+      <h2 className="panel__title">Установить админку на экран</h2>
       <p className="admin__hint">
-        На телефоне браузер предлагает установить только <strong>тренажёр</strong> с главной страницы.
-        Админ-панель открывай в <strong>Chrome / Safari</strong> по ссылке или закладке — без «Установить
-        приложение».
+        Открой эту страницу в <strong>Chrome</strong> (Android) или <strong>Safari</strong> (iPhone): меню →{' '}
+        <strong>«Установить приложение»</strong> / <strong>«На экран Домой»</strong>. Получится ярлык{' '}
+        <strong>IP Admin</strong> отдельно от тренажёра.
       </p>
       <p className="admin__hint">
-        Установить тренажёр: <a href={appUrl}>{appUrl}</a> → меню → «Установить приложение». Затем в
-        тренажёре: <strong>Профиль → Открыть админку каталога</strong>.
+        Тренажёр ставится с главной: <a href={appUrl}>{appUrl}</a>
       </p>
     </section>
   );

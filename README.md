@@ -6,6 +6,8 @@
 Приложение для подготовки к IT-собеседованиям: каталог вопросов, фильтры, карточки, прогресс.  
 Стек: **Vite + React** (ученик), **NestJS + Prisma + PostgreSQL** (API), отдельная **админка** для CRUD.
 
+**Production:** фронт на Vercel, **API и PostgreSQL** — [Render Blueprint](docs/DEPLOY_API_DB.md) (`render.yaml`).
+
 ## Что нужно
 
 - **Node.js** 20+ (рекомендуется LTS)

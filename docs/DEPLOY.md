@@ -1,11 +1,13 @@
 # Деплой: приложение + админка + API (0 ₽ на старте)
 
+**Пошагово API + БД на Render:** [DEPLOY_API_DB.md](./DEPLOY_API_DB.md) (файл `render.yaml` в корне).
+
 ## Схема
 
-1. **PostgreSQL** — бесплатно [Neon](https://neon.tech) (скопируй `DATABASE_URL`).
-2. **API (NestJS)** — бесплатный tier [Render](https://render.com) или [Railway](https://railway.app).
-3. **Vercel (корень репозитория)** — одна сборка: тренажёр + админка на `/admin/` (`build:vercel` в `vercel.json`). Подробнее: **`docs/VERCEL_TEAM.md`**.
-4. **Админка в production:** `https://<ваш-домен>/admin` — URL API и ключ в форме подключения (нужен задеплоенный **API**).
+1. **PostgreSQL** — Render (`render.yaml`, база `interviewpro-db`) или [Neon](https://neon.tech).
+2. **API (NestJS)** — Render Web Service `interviewpro-api` (Blueprint) или [Railway](https://railway.app).
+3. **Vercel (корень репозитория)** — тренажёр + админка на `/admin/` (`build:vercel`). См. **`docs/VERCEL_TEAM.md`**.
+4. **Админка в production:** `https://<ваш-домен>/admin` — URL API и ключ в форме (нужен задеплоенный **API**).
 
 На обоих фронтах в Vercel задай переменную:
 
