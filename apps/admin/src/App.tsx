@@ -12,6 +12,7 @@ import {
 import { checkConnection, ConnectionPanel } from './components/ConnectionPanel';
 import { QuestionBoard } from './components/QuestionBoard';
 import { QuestionEditor } from './components/QuestionEditor';
+import { AdminAccessNote } from './components/AdminAccessNote';
 import { SetupBanner } from './components/SetupBanner';
 import { notifyQuestionsCatalogChanged } from './lib/questionsSync';
 
@@ -156,6 +157,8 @@ export function App() {
           Каталог вопросов в PostgreSQL → ученики видят через API · Бакаев Ризван
         </p>
       </header>
+
+      <AdminAccessNote />
 
       <ConnectionPanel
         apiUrl={apiUrl}

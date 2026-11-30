@@ -137,6 +137,9 @@ export function ProfilePage({
         <button type="button" className="btn btn--ghost btn--ghost-inset" onClick={() => void reloadCatalog()}>
           Обновить каталог с сервера
         </button>
+        <p className="profile-catalog__admin-hint">
+          Админку нельзя установить как отдельное приложение — только открыть в браузере.
+        </p>
         <button
           type="button"
           className="btn btn--ghost btn--ghost-inset profile-catalog__admin"

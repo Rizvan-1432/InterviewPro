@@ -1118,11 +1118,19 @@ select {
   font-size: 12px;
 }
 
+.profile-catalog__admin-hint {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: var(--muted-deep);
+  line-height: 1.45;
+}
+
 .profile-catalog__admin {
   display: block;
   margin-top: 10px;
   text-align: center;
   text-decoration: none;
+  width: 100%;
 }
 
 .profile-foot {
