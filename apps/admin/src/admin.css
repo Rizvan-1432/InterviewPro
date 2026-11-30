@@ -22,6 +22,9 @@ body {
   background: var(--bg);
   color: var(--text);
   line-height: 1.5;
+  padding-left: env(safe-area-inset-left, 0);
+  padding-right: env(safe-area-inset-right, 0);
+  overflow-x: hidden;
 }
 
 code {
@@ -34,7 +37,7 @@ code {
 .admin {
   max-width: var(--max);
   margin: 0 auto;
-  padding: 20px 16px 64px;
+  padding: max(16px, env(safe-area-inset-top, 0)) 16px calc(64px + env(safe-area-inset-bottom, 0));
 }
 
 .admin__header h1 {
@@ -280,9 +283,9 @@ code {
 
 .toolbar {
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   margin-bottom: 12px;
   overflow: visible;
 }
@@ -489,4 +492,178 @@ code {
 
 .pill--senior {
   color: var(--error);
+}
+
+/* ——— Mobile / узкие экраны ——— */
+@media (max-width: 720px) {
+  .admin__header h1 {
+    font-size: 1.25rem;
+  }
+
+  .admin__tagline {
+    font-size: 13px;
+  }
+
+  .panel {
+    padding: 14px 12px;
+    border-radius: 12px;
+  }
+
+  .status-bar__title {
+    flex: 1 1 100%;
+  }
+
+  .panel--connection .row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .panel--connection .row .btn {
+    width: 100%;
+  }
+
+  .field input,
+  .field select,
+  .field textarea,
+  .toolbar__search {
+    font-size: 16px;
+  }
+
+  .toolbar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .toolbar__search {
+    grid-column: 1 / -1;
+    max-width: none;
+    min-width: 0;
+    width: 100%;
+  }
+
+  .toolbar .filter-select {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .toolbar .btn {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .toolbar .btn--primary {
+    grid-column: 1 / -1;
+  }
+
+  .bulk-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .bulk-bar .btn {
+    width: 100%;
+  }
+
+  .stats-row .stat {
+    flex: 1 1 calc(50% - 5px);
+    text-align: center;
+  }
+
+  .table-wrap {
+    overflow-x: visible;
+  }
+
+  .table thead {
+    display: none;
+  }
+
+  .table tbody tr {
+    display: block;
+    margin-bottom: 12px;
+    padding: 4px 0;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface-2);
+  }
+
+  .table tbody tr.table__row--selected {
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  }
+
+  .table tbody td {
+    display: block;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .table tbody td:nth-child(3)::before,
+  .table tbody td:nth-child(4)::before {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .table tbody td:nth-child(3)::before {
+    content: 'Категория';
+  }
+
+  .table tbody td:nth-child(4)::before {
+    content: 'Уровень';
+  }
+
+  .table tbody td:last-child {
+    border-bottom: none;
+  }
+
+  .table__check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: auto;
+  }
+
+  .table__check::before {
+    content: 'Выбрать';
+    font-size: 12px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .table__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    white-space: normal;
+  }
+
+  .table__actions .btn {
+    flex: 1 1 calc(50% - 4px);
+    min-height: 44px;
+  }
+
+  .btn--sm {
+    min-height: 44px;
+    padding: 10px 12px;
+    font-size: 14px;
+  }
+
+  .error-box {
+    font-size: 12px;
+    padding: 10px 12px;
+  }
+
+  .panel .row:not(.status-bar) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .panel .row:not(.status-bar) .btn {
+    width: 100%;
+  }
 }
