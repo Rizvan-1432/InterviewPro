@@ -734,18 +734,17 @@ select {
   margin-bottom: 14px;
 }
 
-.home-header__logo {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: #141612;
-  background: linear-gradient(145deg, var(--accent), var(--accent-secondary));
+.app-logo {
+  display: block;
+  flex-shrink: 0;
+  object-fit: cover;
+  border-radius: 12px;
   box-shadow: 0 8px 24px -6px var(--accent-glow);
+}
+
+.home-header__logo {
+  width: 40px;
+  height: 40px;
 }
 
 .home-header__eyebrow {

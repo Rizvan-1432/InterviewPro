@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
+import { BackNavigationProvider, useBackLayer } from './context/BackNavigationContext';
 import { BottomNav, type AppTab } from './components/BottomNav';
 import { QuestionsGate } from './components/QuestionsGate';
 import { QuestionsProvider } from './context/QuestionsContext';
@@ -10,13 +11,15 @@ import { LearnedPage } from './pages/LearnedPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { StudyPage } from './pages/StudyPage';
 
-export default function App() {
+function AppShell() {
   const [tab, setTab] = useState<AppTab>('home');
   const { known, toggle, clear } = useKnown();
   const { name, displayName, setName, commitName } = useProfile();
 
+  const goHome = useCallback(() => setTab('home'), []);
+  useBackLayer(tab !== 'home', goHome);
+
   return (
-    <QuestionsProvider>
       <div className="shell">
         <QuestionsGate>
           <div className="app">
@@ -40,6 +43,15 @@ export default function App() {
         </QuestionsGate>
         <BottomNav active={tab} onChange={setTab} />
       </div>
+  );
+}
+
+export default function App() {
+  return (
+    <QuestionsProvider>
+      <BackNavigationProvider>
+        <AppShell />
+      </BackNavigationProvider>
     </QuestionsProvider>
   );
 }

@@ -1,4 +1,5 @@
-import { useEffect } from 'react';
+import { useCallback, useEffect } from 'react';
+import { useBackLayer, useBackNavigation } from '../context/BackNavigationContext';
 import { subcategoryLabel } from '../constants/categorySubcategories';
 import { FRAMEWORK_LABELS } from '../constants/frameworkSubcategories';
 import type { Question } from '../types';
@@ -28,6 +29,15 @@ export function QuestionModal({
   hasPrevious,
   hasNext,
 }: QuestionModalProps) {
+  const { dismissTop } = useBackNavigation();
+
+  useBackLayer(true, onClose);
+
+  const handleClose = useCallback(() => {
+    onClose();
+    dismissTop();
+  }, [dismissTop, onClose]);
+
   useEffect(() => {
     const html = document.documentElement;
     const prevHtmlOverflow = html.style.overflow;
@@ -36,7 +46,7 @@ export function QuestionModal({
     document.body.style.overflow = 'hidden';
 
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') handleClose();
       if (e.key === 'ArrowLeft' && hasPrevious) onPrevious();
       if (e.key === 'ArrowRight' && hasNext) onNext();
     };
@@ -47,7 +57,7 @@ export function QuestionModal({
       document.body.style.overflow = prevBodyOverflow;
       window.removeEventListener('keydown', onKey);
     };
-  }, [hasNext, hasPrevious, onClose, onNext, onPrevious]);
+  }, [hasNext, hasPrevious, handleClose, onNext, onPrevious]);
 
   return (
     <div className="modal-root" role="presentation">
@@ -58,7 +68,7 @@ export function QuestionModal({
         aria-labelledby="question-modal-title"
       >
         <header className="modal__head">
-          <button type="button" className="modal__close" onClick={onClose} aria-label="Закрыть">
+          <button type="button" className="modal__close" onClick={handleClose} aria-label="Закрыть">
             ×
           </button>
           <p className="modal__counter" aria-live="polite">

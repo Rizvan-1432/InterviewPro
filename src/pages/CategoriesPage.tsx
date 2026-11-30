@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
+import { useBackLayer, useBackNavigation } from '../context/BackNavigationContext';
 import {
   CATEGORY_GROUP,
   CATEGORY_GROUP_LABEL,
@@ -62,9 +63,34 @@ function buildSubCards(
 
 export function CategoriesPage({ known, onToggleKnown }: CategoriesPageProps) {
   const questions = useQuestions();
+  const { dismissTop } = useBackNavigation();
   const [selected, setSelected] = useState<Exclude<CategoryId, 'all'> | null>(null);
   const [selectedSub, setSelectedSub] = useState<string | null>(null);
   const [frameworkSub, setFrameworkSub] = useState<FrameworkId | null>(null);
+
+  const navDepth = frameworkSub ? 3 : selectedSub ? 2 : selected ? 1 : 0;
+
+  const stepBack = useCallback(() => {
+    if (frameworkSub) {
+      setFrameworkSub(null);
+      return;
+    }
+    if (selectedSub) {
+      setSelectedSub(null);
+      setFrameworkSub(null);
+      return;
+    }
+    if (selected) {
+      setSelected(null);
+    }
+  }, [frameworkSub, selected, selectedSub]);
+
+  useBackLayer(navDepth > 0, stepBack);
+
+  const goBackUi = useCallback(() => {
+    stepBack();
+    dismissTop();
+  }, [dismissTop, stepBack]);
 
   const cards = useMemo(() => {
     return categoryIdsOrdered().map((id, index) => {
@@ -184,7 +210,7 @@ export function CategoriesPage({ known, onToggleKnown }: CategoriesPageProps) {
               ? `${meta.done} из ${meta.total} выучено · ${subCount} подтем`
               : `${subCount} подтем`
           }
-          back={{ label: 'Категории', onClick: () => setSelected(null) }}
+          back={{ label: 'Категории', onClick: goBackUi }}
         />
         {renderSubGrid(topicSubCards, openSub)}
       </Screen>
@@ -200,13 +226,7 @@ export function CategoriesPage({ known, onToggleKnown }: CategoriesPageProps) {
           eyebrow="Frontend · Фреймворки"
           title="Подкатегории"
           lede={`${fwDone} из ${fwTotal.length} выучено · ${FRAMEWORK_SUBCATEGORY_ORDER.length} стеков`}
-          back={{
-            label: CATEGORY_LABELS.frontend,
-            onClick: () => {
-              setFrameworkSub(null);
-              setSelectedSub(null);
-            },
-          }}
+          back={{ label: CATEGORY_LABELS.frontend, onClick: goBackUi }}
         />
         {renderSubGrid(frameworkSubCards, (id) => setFrameworkSub(id as FrameworkId))}
       </Screen>
@@ -240,14 +260,8 @@ export function CategoriesPage({ known, onToggleKnown }: CategoriesPageProps) {
           }
           back={
             selected === 'frontend' && selectedSub === 'frameworks' && frameworkSub
-              ? { label: 'Фреймворки', onClick: () => setFrameworkSub(null) }
-              : {
-                  label: parentLabel,
-                  onClick: () => {
-                    setFrameworkSub(null);
-                    setSelectedSub(null);
-                  },
-                }
+              ? { label: 'Фреймворки', onClick: goBackUi }
+              : { label: parentLabel, onClick: goBackUi }
           }
         />
         <QuestionList

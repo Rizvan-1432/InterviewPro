@@ -3,6 +3,7 @@ import { CATEGORY_ORDER, CATEGORY_SHORT, categoryIdsOrdered } from '../constants
 import { useQuestions } from '../hooks/useQuestionsCatalog';
 import { CATEGORY_LABELS } from '../types';
 import type { AppTab } from '../components/BottomNav';
+import { AppLogo } from '../components/AppLogo';
 import { Screen } from '../components/Screen';
 
 type HomePageProps = {
@@ -57,7 +58,7 @@ export function HomePage({ displayName, known, onGoTab }: HomePageProps) {
 
       <header className="home-header">
         <div className="home-header__brand">
-          <span className="home-header__logo">IP</span>
+          <AppLogo size={40} className="home-header__logo" />
           <span className="home-header__eyebrow">InterviewPro</span>
         </div>
         <h1 className="home-header__title">
