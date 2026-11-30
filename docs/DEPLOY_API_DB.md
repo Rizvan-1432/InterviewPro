@@ -96,7 +96,8 @@ npm run start:render       # migrate + seed + API (на Render — start command
 | Симптом | Решение |
 |---------|---------|
 | Render: `npm error` / `package-lock.json` out of sync | Закоммить обновлённый `package-lock.json`. |
-| Render: `P1001: Can't reach database` **на build** | Нормально для старой схемы. Нужен **Start**: `npm run start:render` (миграции при запуске, не при сборке). |
+| Render: `P1001: Can't reach database` **на build** | Миграции только в `npm run start:render`, не в build. |
+| Render: `P1001` **при старте API** | 1) **Start Command:** `npm run start:render` (не `start:prod`). 2) API и БД в **одном регионе** (оба Frankfurt) — иначе Internal URL не работает. 3) **interviewpro-api** → Environment → `DATABASE_URL` = **Internal Database URL** из **interviewpro-db**. Если БД создалась в Oregon — удали БД и пересоздай Blueprint или поставь **External** URL с `?sslmode=require`. |
 | Админка: API ошибка на Vercel | Нет `VITE_API_URL` или redeploy после добавления |
 | Ключ не принимается | `ADMIN_API_KEY` на Render ≠ значение в форме админки |
 | CORS / Failed to fetch | Добавить точный origin в `CORS_ORIGINS` |

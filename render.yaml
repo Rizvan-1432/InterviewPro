@@ -5,6 +5,7 @@
 databases:
   - name: interviewpro-db
     plan: free
+    region: frankfurt
     databaseName: interviewpro
     user: interviewpro
     postgresMajorVersion: '16'
