@@ -1,14 +1,16 @@
+import { isRenderHosted, RENDER_DEFAULT_ADMIN_KEY } from './render-hosted';
+
 /**
- * На Render при первом деплое часто не заданы ADMIN_API_KEY / CORS_ORIGINS (Blueprint sync: false).
- * Временные значения по docs; для публичного прода лучше задать свои в Dashboard → Environment.
+ * На Render при первом деплое часто не заданы ADMIN_API_KEY / CORS_ORIGINS.
+ * Для публичного прода задай свои значения в Dashboard → Environment.
  */
 export function applyRenderEnvDefaults(): void {
-  if (process.env.RENDER !== 'true') return;
+  if (!isRenderHosted()) return;
 
   if (!process.env.ADMIN_API_KEY?.trim()) {
-    process.env.ADMIN_API_KEY = 'change-me-local-admin-key';
+    process.env.ADMIN_API_KEY = RENDER_DEFAULT_ADMIN_KEY;
     console.warn(
-      '[interviewpro-api] ADMIN_API_KEY не задан на Render → используется change-me-local-admin-key (замени в Environment).',
+      `[interviewpro-api] ADMIN_API_KEY не задан → ${RENDER_DEFAULT_ADMIN_KEY} (замени в Environment).`,
     );
   }
 
