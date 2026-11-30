@@ -73,9 +73,8 @@ export function ConnectionPanel({
           </>
         ) : (
           <>
-            На <strong>Vercel</strong> нужен реальный <strong>URL API</strong> (Render/Railway). Ключ{' '}
-            <code>change-me-local-admin-key</code> работает только если API запущен локально у тебя на Mac — с
-            телефона/Vercel не сработает без своего сервера.
+            URL API: твой Render (<code>https://….onrender.com</code>, без <code>/health</code>). На API (Render):{' '}
+            <code>CORS_ORIGINS</code> = origin Vercel-админки, <code>ADMIN_API_KEY</code> = тот же ключ ниже.
           </>
         )}
       </p>
