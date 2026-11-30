@@ -14,6 +14,8 @@
 
 **Админка:** https://interviewpro-gamma.vercel.app/admin/index.html (или **Профиль → «Открыть админку каталога»**).
 
+Не заходит в админку из ярлыка тренажёра: открой ссылку **в Chrome/Safari** (не в standalone PWA) или **Профиль → прямая ссылка** на `/admin/index.html`. Очисти данные сайта, если видишь тренажёр вместо админки.
+
 URL команды `interviewpro-lessonshtml5-4866s-projects.vercel.app` сейчас ведёт на **Vercel SSO** (Deployment Protection) — с телефона часто кажется, что «сайта нет». Для пользователей используйте **gamma** или отключите защиту в [Deployment Protection](https://vercel.com/lessonshtml5-4866s-projects/interviewpro/settings/deployment-protection).
 
 ### 404 NOT_FOUND («This page doesn’t exist», `fra1::…`)

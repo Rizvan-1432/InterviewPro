@@ -3,7 +3,7 @@ import { PageHeader } from '../components/PageHeader';
 import { Screen } from '../components/Screen';
 import { CATEGORY_SHORT, categoryIdsOrdered } from '../constants/categories';
 import { useQuestions, useQuestionsCatalog, useReloadQuestions } from '../hooks/useQuestionsCatalog';
-import { openAdminPanel } from '../lib/adminUrl';
+import { getAdminPanelUrl, openAdminPanel } from '../lib/adminUrl';
 import { CATEGORY_LABELS } from '../types';
 
 type ProfilePageProps = {
@@ -138,7 +138,10 @@ export function ProfilePage({
           Обновить каталог с сервера
         </button>
         <p className="profile-catalog__admin-hint">
-          В открывшейся вкладке: «Установить приложение» → ярлык <strong>IP Admin</strong>.
+          Если из приложения не открывается — ссылка в браузере:{' '}
+          <a href={getAdminPanelUrl()} target="_blank" rel="noopener noreferrer">
+            {getAdminPanelUrl()}
+          </a>
         </p>
         <button
           type="button"
