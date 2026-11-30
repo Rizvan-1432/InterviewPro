@@ -1,0 +1,99 @@
+# InterviewPro — веб-тренажёр
+
+**Автор:** Бакаев Ризван  
+**Репозиторий:** https://github.com/Rizvan-1432/InterviewPro
+
+Приложение для подготовки к IT-собеседованиям: каталог вопросов, фильтры, карточки, прогресс.  
+Стек: **Vite + React** (ученик), **NestJS + Prisma + PostgreSQL** (API), отдельная **админка** для CRUD.
+
+## Что нужно
+
+- **Node.js** 20+ (рекомендуется LTS)
+- **Docker Desktop** — для локальной PostgreSQL (порт **5433**, чтобы не мешать другому Postgres на 5432)
+
+## Первый запуск (полный стек)
+
+Из корня репозитория:
+
+```bash
+npm install
+```
+
+Скопируй конфиг API (один раз):
+
+```bash
+cp apps/api/.env.example apps/api/.env
+```
+
+Подними базу и залей схему + seed:
+
+```bash
+npm run db:up
+npm run db:setup
+```
+
+Запусти **API, админку и основное приложение** одной командой:
+
+```bash
+npm run dev:stack
+```
+
+| Сервис | URL | Назначение |
+|--------|-----|------------|
+| Учебное приложение | http://localhost:5173 | Тренажёр для ученика |
+| Админка | http://localhost:5174 | Редактирование каталога в БД |
+| API | http://localhost:3000 | REST (см. ниже про прокси) |
+
+В dev основное приложение и админка ходят в API через прокси **`/api`** → `localhost:3000` — отдельный `VITE_API_URL` не обязателен.
+
+### Админка: подключение
+
+1. Открой http://localhost:5174  
+2. **URL API:** оставь `/api`  
+3. **Ключ админа:** `change-me-local-admin-key` (как в `apps/api/.env`, переменная `ADMIN_API_KEY`)  
+4. **«Сохранить и загрузить вопросы»** — должен быть статус API и ключа «ok»
+
+### Учебное приложение и каталог с сервера
+
+После изменений в админке открой приложение и при необходимости: **Профиль → «Обновить каталог с сервера»**.  
+Без API приложение использует встроенный список из `src/data/questions.ts`.
+
+## Запуск по частям
+
+Только тренажёр (без БД, статические вопросы):
+
+```bash
+npm run dev
+```
+
+Только API (нужны Docker + `apps/api/.env`):
+
+```bash
+npm run db:up    # если Postgres ещё не запущен
+npm run dev:api
+```
+
+Только админка (API должен работать):
+
+```bash
+npm run dev:admin
+```
+
+## Полезные команды
+
+```bash
+npm run build          # typecheck + lint + сборка основного приложения
+npm run build:admin    # сборка админки
+npm run build:api      # сборка API
+npm run check          # typecheck + lint
+npm run db:up          # Postgres в Docker
+npm run db:setup       # prisma migrate/deploy + seed
+```
+
+## Свои вопросы без API
+
+Файл **`src/data/questions.ts`** — запасной статический каталог. В production основной источник — API после настройки БД.
+
+## Деплой
+
+Инструкция для бесплатных tier (Neon, Render, Vercel): **`docs/DEPLOY.md`**.

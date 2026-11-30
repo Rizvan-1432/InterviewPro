@@ -1,0 +1,212 @@
+import { useCallback, useEffect, useState } from 'react';
+import {
+  createQuestion,
+  deleteQuestion,
+  deleteQuestions,
+  fetchQuestions,
+  getAdminKey,
+  getDefaultAdminKey,
+  updateQuestion,
+  type QuestionRow,
+} from './api';
+import { checkConnection, ConnectionPanel } from './components/ConnectionPanel';
+import { QuestionBoard } from './components/QuestionBoard';
+import { QuestionEditor } from './components/QuestionEditor';
+import { SetupBanner } from './components/SetupBanner';
+import { notifyQuestionsCatalogChanged } from './lib/questionsSync';
+
+const STORAGE_URL = 'interviewpro-admin-api-url';
+
+const emptyForm = (): QuestionRow => ({
+  id: '',
+  category: 'frontend',
+  subcategory: 'html',
+  difficulty: 'junior',
+  title: '',
+  answer: '',
+  tags: [],
+});
+
+export function App() {
+  const [apiUrl, setApiUrl] = useState(() => {
+    const stored = localStorage.getItem(STORAGE_URL) ?? '';
+    if (import.meta.env.DEV && stored === 'http://localhost:3000') return '';
+    return stored;
+  });
+  const [adminKey, setAdminKeyState] = useState(() => getAdminKey() || getDefaultAdminKey());
+  const [items, setItems] = useState<QuestionRow[]>([]);
+  const [query, setQuery] = useState('');
+  const [filterCategory, setFilterCategory] = useState('');
+  const [filterSubcategory, setFilterSubcategory] = useState('');
+  const [filterDifficulty, setFilterDifficulty] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [form, setForm] = useState<QuestionRow | null>(null);
+  const [isNew, setIsNew] = useState(true);
+  const [apiOnline, setApiOnline] = useState<boolean | null>(null);
+  const [keyOk, setKeyOk] = useState<boolean | null>(null);
+
+  const runConnectionCheck = useCallback(async () => {
+    await checkConnection(setApiOnline, setKeyOk);
+  }, []);
+
+  const reload = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const data = await fetchQuestions();
+      setItems(data);
+      setApiOnline(true);
+      await runConnectionCheck();
+    } catch (e) {
+      setApiOnline(false);
+      setItems([]);
+      setError(e instanceof Error ? e.message : 'Ошибка загрузки');
+    } finally {
+      setLoading(false);
+    }
+  }, [runConnectionCheck]);
+
+  useEffect(() => {
+    void reload();
+  }, [reload]);
+
+  const resetFilters = () => {
+    setQuery('');
+    setFilterCategory('');
+    setFilterSubcategory('');
+    setFilterDifficulty('');
+  };
+
+  const openNew = () => {
+    setIsNew(true);
+    setForm(emptyForm());
+    setError(null);
+  };
+
+  const openEdit = (row: QuestionRow) => {
+    setIsNew(false);
+    setForm({ ...row, tags: [...row.tags] });
+    setError(null);
+  };
+
+  const submitForm = async () => {
+    if (!form) return;
+    setSaving(true);
+    setError(null);
+    const payload: QuestionRow = {
+      ...form,
+      subcategory: form.subcategory?.trim() || undefined,
+      framework: form.framework?.trim() || undefined,
+      tags: form.tags.map((t) => t.trim()).filter(Boolean),
+    };
+    try {
+      if (isNew) await createQuestion(payload);
+      else await updateQuestion(form.id, payload);
+      setForm(null);
+      await reload();
+      notifyQuestionsCatalogChanged();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Ошибка сохранения');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const onDelete = async (id: string) => {
+    if (!confirm(`Удалить вопрос ${id}?`)) return;
+    setError(null);
+    try {
+      await deleteQuestion(id);
+      if (form?.id === id) setForm(null);
+      await reload();
+      notifyQuestionsCatalogChanged();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Ошибка удаления');
+    }
+  };
+
+  const onBulkDelete = async (ids: string[]) => {
+    if (ids.length === 0) return;
+    const msg =
+      ids.length === 1
+        ? `Удалить вопрос ${ids[0]}?`
+        : `Удалить ${ids.length} вопросов? Это нельзя отменить.`;
+    if (!confirm(msg)) return;
+    setError(null);
+    try {
+      const { deleted } = await deleteQuestions(ids);
+      if (form?.id && ids.includes(form.id)) setForm(null);
+      await reload();
+      notifyQuestionsCatalogChanged();
+      if (deleted !== ids.length) {
+        setError(`Удалено ${deleted} из ${ids.length} (часть id не найдена в БД).`);
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Ошибка массового удаления');
+    }
+  };
+
+  return (
+    <div className="admin">
+      <header className="admin__header">
+        <h1>InterviewPro Admin</h1>
+        <p className="admin__tagline">
+          Каталог вопросов в PostgreSQL → ученики видят через API · Бакаев Ризван
+        </p>
+      </header>
+
+      <ConnectionPanel
+        apiUrl={apiUrl}
+        onApiUrlChange={setApiUrl}
+        adminKey={adminKey}
+        onAdminKeyChange={setAdminKeyState}
+        onApplied={() => void reload()}
+        apiOnline={apiOnline}
+        keyOk={keyOk}
+        onCheck={runConnectionCheck}
+      />
+
+      {apiOnline === false ? <SetupBanner /> : null}
+
+      {error ? (
+        <pre className="error-box" role="alert">
+          {error}
+        </pre>
+      ) : null}
+
+      {form ? (
+        <QuestionEditor
+          form={form}
+          isNew={isNew}
+          saving={saving}
+          onChange={setForm}
+          onSave={() => void submitForm()}
+          onCancel={() => setForm(null)}
+        />
+      ) : null}
+
+      <QuestionBoard
+        items={items}
+        loading={loading}
+        query={query}
+        onQueryChange={setQuery}
+        filterCategory={filterCategory}
+        onFilterCategory={(v) => {
+          setFilterCategory(v);
+          setFilterSubcategory('');
+        }}
+        filterSubcategory={filterSubcategory}
+        onFilterSubcategory={setFilterSubcategory}
+        filterDifficulty={filterDifficulty}
+        onFilterDifficulty={setFilterDifficulty}
+        onAdd={openNew}
+        onEdit={openEdit}
+        onDelete={(id) => void onDelete(id)}
+        onBulkDelete={(ids) => void onBulkDelete(ids)}
+        onResetFilters={resetFilters}
+      />
+    </div>
+  );
+}

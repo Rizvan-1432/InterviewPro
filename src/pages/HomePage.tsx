@@ -1,0 +1,165 @@
+import { useMemo } from 'react';
+import { CATEGORY_ORDER, CATEGORY_SHORT, categoryIdsOrdered } from '../constants/categories';
+import { useQuestions } from '../hooks/useQuestionsCatalog';
+import { CATEGORY_LABELS } from '../types';
+import type { AppTab } from '../components/BottomNav';
+import { Screen } from '../components/Screen';
+
+type HomePageProps = {
+  displayName: string;
+  known: Set<string>;
+  onGoTab: (tab: AppTab) => void;
+};
+
+function hintForProgress(percent: number, left: number): string {
+  if (left === 0) return 'Все вопросы в базе отмечены — время углубиться в практику.';
+  if (percent === 0) return 'Пара вопросов в день — и к собесу вы придёте увереннее.';
+  if (percent < 35) return 'Отличное начало. Закрепите темы, где осталось больше всего.';
+  if (percent < 70) return 'Вы на полпути. Чередуйте категории, чтобы не забывать материал.';
+  return 'Сильный прогресс. Повторите слабые блоки перед реальным интервью.';
+}
+
+export function HomePage({ displayName, known, onGoTab }: HomePageProps) {
+  const questions = useQuestions();
+  const total = questions.length;
+  const learned = known.size;
+  const percent = total ? Math.round((learned / total) * 100) : 0;
+  const left = total - learned;
+  const categoryCount = categoryIdsOrdered().length;
+
+  const focus = useMemo(() => {
+    return categoryIdsOrdered()
+      .map((id) => {
+        const items = questions.filter((q) => q.category === id);
+        const done = items.filter((q) => known.has(q.id)).length;
+        const catPercent = items.length ? Math.round((done / items.length) * 100) : 0;
+        return {
+          id,
+          step: CATEGORY_ORDER.indexOf(id) + 1,
+          label: CATEGORY_LABELS[id],
+          short: CATEGORY_SHORT[id],
+          done,
+          total: items.length,
+          left: items.length - done,
+          catPercent,
+        };
+      })
+      .filter((c) => c.left > 0)
+      .sort((a, b) => a.step - b.step)
+      .slice(0, 3);
+  }, [known, questions]);
+
+  const hint = hintForProgress(percent, left);
+
+  return (
+    <Screen>
+    <div className="home">
+
+      <header className="home-header">
+        <div className="home-header__brand">
+          <span className="home-header__logo">IP</span>
+          <span className="home-header__eyebrow">InterviewPro</span>
+        </div>
+        <h1 className="home-header__title">
+          Привет, <span className="home-header__name">{displayName}</span>
+        </h1>
+        <p className="home-header__lede">{hint}</p>
+      </header>
+
+      <section className="home-panel" aria-labelledby="home-progress-title">
+        <h2 id="home-progress-title" className="sr-only">
+          Ваш прогресс
+        </h2>
+        <div className="home-panel__main">
+          <div
+            className="home-ring progress-ring progress-ring--home"
+            style={{ '--p': percent } as React.CSSProperties}
+          >
+            <span className="progress-ring__value">{percent}%</span>
+          </div>
+          <div className="home-panel__copy">
+            <p className="home-panel__stat">
+              Выучено <strong>{learned}</strong> из {total}
+            </p>
+            <p className="home-panel__muted">Осталось {left} вопросов</p>
+          </div>
+        </div>
+
+        <ul className="home-metrics">
+          <li className="home-metric">
+            <span className="home-metric__value">{categoryCount}</span>
+            <span className="home-metric__label">категорий</span>
+          </li>
+          <li className="home-metric">
+            <span className="home-metric__value">{learned}</span>
+            <span className="home-metric__label">в памяти</span>
+          </li>
+          <li className="home-metric">
+            <span className="home-metric__value">{left}</span>
+            <span className="home-metric__label">впереди</span>
+          </li>
+        </ul>
+
+        <div className="home-panel__actions">
+          <button type="button" className="btn btn--primary btn--shine" onClick={() => onGoTab('study')}>
+            Начать практику
+          </button>
+          <button type="button" className="btn btn--ghost btn--ghost-inset" onClick={() => onGoTab('categories')}>
+            Категории
+          </button>
+        </div>
+      </section>
+
+      {focus.length > 0 ? (
+        <section className="home-focus" aria-labelledby="home-focus-title">
+          <div className="home-focus__head">
+            <h2 id="home-focus-title" className="section-title section-title--home">
+              Стоит повторить
+            </h2>
+            <button type="button" className="home-focus__link" onClick={() => onGoTab('categories')}>
+              Все темы
+            </button>
+          </div>
+          <ul className="home-focus__list">
+            {focus.map((c) => (
+              <li key={c.id}>
+                <button type="button" className="home-focus-card" onClick={() => onGoTab('categories')}>
+                  <span className="home-focus-card__step" aria-hidden="true">
+                    {c.step}
+                  </span>
+                  <span className="home-focus-card__icon" aria-hidden="true">
+                    {c.short}
+                  </span>
+                  <span className="home-focus-card__body">
+                    <span className="home-focus-card__title">{c.label}</span>
+                    <span className="home-focus-card__meta">
+                      {c.done} из {c.total} · {c.left} новых
+                    </span>
+                    <span className="progress-bar progress-bar--thin home-focus-card__bar">
+                      <span
+                        className="progress-bar__fill"
+                        style={{ width: `${c.catPercent}%` }}
+                      />
+                    </span>
+                  </span>
+                  <span className="home-focus-card__chevron" aria-hidden="true">
+                    ›
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : (
+        <section className="home-done">
+          <p className="home-done__title">База пройдена</p>
+          <p className="home-done__text">Запустите практику ещё раз или добавьте свои вопросы в код.</p>
+          <button type="button" className="btn btn--ghost btn--ghost-inset" onClick={() => onGoTab('study')}>
+            В практику
+          </button>
+        </section>
+      )}
+    </div>
+    </Screen>
+  );
+}
