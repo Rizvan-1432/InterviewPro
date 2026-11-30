@@ -18,6 +18,7 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "build": "npm run typecheck && npm run lint && vite build",
+    "build:vercel": "npm run typecheck && npm run lint && vite build && VITE_ADMIN_BASE=/admin/ npm run build -w @interviewpro/admin && node scripts/copy-admin-to-dist.mjs",
     "build:admin": "npm run build -w @interviewpro/admin",
     "build:api": "npm run build -w @interviewpro/api",
     "check": "npm run typecheck && npm run lint",

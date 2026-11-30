@@ -1118,6 +1118,13 @@ select {
   font-size: 12px;
 }
 
+.profile-catalog__admin {
+  display: block;
+  margin-top: 10px;
+  text-align: center;
+  text-decoration: none;
+}
+
 .profile-foot {
   margin-top: 32px;
   text-align: center;

@@ -8,10 +8,15 @@
 
 | Проект | Dashboard | Примечание |
 |--------|-----------|------------|
-| **interviewpro** | [interviewpro](https://vercel.com/lessonshtml5-4866s-projects/interviewpro) | Учебное приложение, GitHub подключён |
-| **admin** | [admin](https://vercel.com/lessonshtml5-4866s-projects/admin) | После правки `vercel.json` деплой **из корня**: `npm run vercel:deploy:admin` |
+| **interviewpro** | [interviewpro](https://vercel.com/lessonshtml5-4866s-projects/interviewpro) | Тренажёр + **админка** на том же домене |
 
-Основной алиас продакшена: **https://interviewpro-lessonshtml5-4866s-projects.vercel.app** (и кастомные домены в настройках проекта).
+**Прод:** https://interviewpro-lessonshtml5-4866s-projects.vercel.app  
+
+**Админка:** `https://…vercel.app/admin` (или **Профиль → «Открыть админку каталога»**).  
+
+Отдельный проект `admin` на Vercel **не обязателен** — в production админка собирается в `dist/admin` (`npm run build:vercel`).
+
+В админке укажите **URL API** (Render/Railway) и **ADMIN_API_KEY** (как в `apps/api/.env`).
 
 ### Установка на телефон (PWA)
 

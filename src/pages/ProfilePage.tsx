@@ -3,6 +3,7 @@ import { PageHeader } from '../components/PageHeader';
 import { Screen } from '../components/Screen';
 import { CATEGORY_SHORT, categoryIdsOrdered } from '../constants/categories';
 import { useQuestions, useQuestionsCatalog, useReloadQuestions } from '../hooks/useQuestionsCatalog';
+import { getAdminPanelUrl } from '../lib/adminUrl';
 import { CATEGORY_LABELS } from '../types';
 
 type ProfilePageProps = {
@@ -136,6 +137,14 @@ export function ProfilePage({
         <button type="button" className="btn btn--ghost btn--ghost-inset" onClick={() => void reloadCatalog()}>
           Обновить каталог с сервера
         </button>
+        <a
+          className="btn btn--ghost btn--ghost-inset profile-catalog__admin"
+          href={getAdminPanelUrl()}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Открыть админку каталога
+        </a>
       </section>
 
       {learned > 0 ? (
