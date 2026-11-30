@@ -18,8 +18,7 @@ services:
     branch: main
     autoDeploy: true
     rootDir: .
-    # На Render NODE_ENV=production — без include=dev не ставятся Nest/Prisma/TS (сборка падает).
-    buildCommand: NPM_CONFIG_PRODUCTION=false npm ci --include=dev && npm run build:api:render
+    buildCommand: NPM_CONFIG_PRODUCTION=false npm ci && npm run build:api:render
     startCommand: npm run start:prod -w @interviewpro/api
     healthCheckPath: /health
     envVars:
