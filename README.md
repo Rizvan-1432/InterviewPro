@@ -88,7 +88,8 @@ npm run dev:admin
 ## Полезные команды
 
 ```bash
-npm run build          # typecheck + lint + сборка основного приложения
+npm run build          # production: тренажёр + /admin (как на Vercel)
+npm run build:app      # только тренажёр, без админки
 npm run build:admin    # сборка админки
 npm run build:api      # сборка API
 npm run check          # typecheck + lint

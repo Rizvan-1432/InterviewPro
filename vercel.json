@@ -3,9 +3,9 @@
   "installCommand": "npm install",
   "outputDirectory": "dist",
   "framework": "vite",
-  "rewrites": [
-    { "source": "/admin", "destination": "/admin/index.html" },
-    { "source": "/admin/", "destination": "/admin/index.html" },
-    { "source": "/(.*)", "destination": "/index.html" }
-  ]
+  "redirects": [
+    { "source": "/admin", "destination": "/admin/index.html", "permanent": false },
+    { "source": "/admin/", "destination": "/admin/index.html", "permanent": false }
+  ],
+  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
 }
