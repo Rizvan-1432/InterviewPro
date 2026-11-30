@@ -1,5 +1,5 @@
 import { Controller, Get } from '@nestjs/common';
-import { isRenderHosted, RENDER_DEFAULT_ADMIN_KEY } from './render-hosted';
+import { isRenderHosted, RENDER_DEFAULT_ADMIN_KEY } from '../render-hosted';
 
 @Controller()
 export class HealthController {
