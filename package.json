@@ -4,6 +4,9 @@
   "version": "0.1.0",
   "author": "Бакаев Ризван",
   "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
   "workspaces": [
     "apps/*"
   ],

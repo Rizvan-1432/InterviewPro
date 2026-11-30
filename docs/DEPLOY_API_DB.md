@@ -95,6 +95,7 @@ npm run start:prod -w @interviewpro/api
 
 | Симптом | Решение |
 |---------|---------|
+| Render: `npm error` / Build failed на `npm ci` | В **interviewpro-api** → Settings → Build: `NPM_CONFIG_PRODUCTION=false npm ci --include=dev && npm run build:api:render` (см. `render.yaml`). **Manual Deploy**. |
 | Админка: API ошибка на Vercel | Нет `VITE_API_URL` или redeploy после добавления |
 | Ключ не принимается | `ADMIN_API_KEY` на Render ≠ значение в форме админки |
 | CORS / Failed to fetch | Добавить точный origin в `CORS_ORIGINS` |
