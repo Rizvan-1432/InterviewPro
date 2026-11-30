@@ -118,31 +118,29 @@ export function ConnectionPanel({
           Сохранить и загрузить вопросы
         </button>
         {import.meta.env.DEV ? (
-          <>
-            <button
-              type="button"
-              className="btn btn--ghost"
-              onClick={() => {
-                const key = getDefaultAdminKey();
-                onAdminKeyChange(key);
-                setAdminKey(key);
-              }}
-            >
-              Локальный ключ
-            </button>
-            {getDefaultApiUrl() ? (
-              <button
-                type="button"
-                className="btn btn--ghost"
-                onClick={() => {
-                  onApiUrlChange(getDefaultApiUrl());
-                  setApiBase(getDefaultApiUrl());
-                }}
-              >
-                Облачный API
-              </button>
-            ) : null}
-          </>
+          <button
+            type="button"
+            className="btn btn--ghost"
+            onClick={() => {
+              const key = getDefaultAdminKey();
+              onAdminKeyChange(key);
+              setAdminKey(key);
+            }}
+          >
+            Локальный ключ
+          </button>
+        ) : null}
+        {getDefaultApiUrl() ? (
+          <button
+            type="button"
+            className="btn btn--ghost"
+            onClick={() => {
+              onApiUrlChange(getDefaultApiUrl());
+              setApiBase(getDefaultApiUrl());
+            }}
+          >
+            Облачный API
+          </button>
         ) : null}
         <button type="button" className="btn btn--ghost" disabled={checking} onClick={() => void runCheck()}>
           {checking ? 'Проверка…' : 'Проверить связь'}
