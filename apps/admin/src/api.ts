@@ -65,7 +65,7 @@ export function getDefaultApiUrl(): string {
 export function fixStaleProductionStorage(): void {
   if (import.meta.env.DEV) return;
   const stored = localStorage.getItem(STORAGE_URL)?.trim();
-  if (stored && isLoopbackApiUrl(stored)) {
+  if (stored && (isLoopbackApiUrl(stored) || stored === '/api')) {
     localStorage.removeItem(STORAGE_URL);
   }
   const defUrl = getDefaultApiUrl();

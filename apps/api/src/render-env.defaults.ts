@@ -16,10 +16,12 @@ export function applyRenderEnvDefaults(): void {
 
   const cors = process.env.CORS_ORIGINS?.trim();
   const vercel = 'https://interviewpro-gamma.vercel.app';
+  const localDev = 'http://localhost:5173,http://localhost:5174,http://localhost:5175';
+  let origins = cors || vercel;
+  if (!origins.includes(vercel)) origins = `${origins},${vercel}`;
+  if (!origins.includes('localhost')) origins = `${origins},${localDev}`;
+  process.env.CORS_ORIGINS = origins;
   if (!cors) {
-    process.env.CORS_ORIGINS = vercel;
-    console.warn(`[interviewpro-api] CORS_ORIGINS не задан → ${vercel}`);
-  } else if (!cors.includes(vercel)) {
-    process.env.CORS_ORIGINS = `${cors},${vercel}`;
+    console.warn(`[interviewpro-api] CORS_ORIGINS → ${origins}`);
   }
 }
