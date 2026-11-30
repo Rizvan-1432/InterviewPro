@@ -61,6 +61,23 @@ export function getDefaultApiUrl(): string {
   return import.meta.env.VITE_API_URL?.trim().replace(/\/$/, '') ?? '';
 }
 
+/** Сброс localhost в localStorage на production (Vercel). */
+export function fixStaleProductionStorage(): void {
+  if (import.meta.env.DEV) return;
+  const stored = localStorage.getItem(STORAGE_URL)?.trim();
+  if (stored && isLoopbackApiUrl(stored)) {
+    localStorage.removeItem(STORAGE_URL);
+  }
+  const defUrl = getDefaultApiUrl();
+  if (defUrl && !localStorage.getItem(STORAGE_URL)?.trim()) {
+    setApiBase(defUrl);
+  }
+  const defKey = getDefaultAdminKey();
+  if (defKey && !getAdminKey()) {
+    setAdminKey(defKey);
+  }
+}
+
 export function getDefaultAdminKey(): string {
   const fromEnv = import.meta.env.VITE_DEFAULT_ADMIN_KEY?.trim();
   if (fromEnv) return fromEnv;
