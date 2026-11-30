@@ -27,8 +27,6 @@
     "vercel:login": "vercel login",
     "vercel:link:app": "vercel link --scope lessonshtml5-4866s-projects",
     "vercel:deploy:app": "vercel deploy --prod --scope lessonshtml5-4866s-projects",
-    "vercel:link:admin": "vercel link --cwd apps/admin --scope lessonshtml5-4866s-projects",
-    "vercel:deploy:admin": "vercel deploy --prod --scope lessonshtml5-4866s-projects --project admin"
   },
   "dependencies": {
     "react": "^19.2.0",

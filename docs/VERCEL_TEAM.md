@@ -18,6 +18,18 @@
 
 В админке укажите **URL API** (Render/Railway) и **ADMIN_API_KEY** (как в `apps/api/.env`).
 
+### Ошибка: «22 deployment files», `added 68 packages`, сборка admin падает
+
+Это проект Vercel **`admin`** (Root Directory = `apps/admin`). Туда **не** нужно пушить админку.
+
+**Сделайте так:**
+
+1. [Проект interviewpro](https://vercel.com/lessonshtml5-4866s-projects/interviewpro/settings/git) — **Root Directory: `.`**, Build: `npm run build:vercel`, Output: `dist`.
+2. Проект **`admin`** — **отключите** Production Deployments (Settings → Git → отключить) или **удалите** проект.
+3. Запустите **Redeploy** у **interviewpro** на ветке `main`.
+
+Успешная сборка interviewpro: `added` **сотни** пакетов (workspaces), в конце строка `admin → dist/admin`.
+
 ### Установка на телефон (PWA)
 
 Сайт отдаёт **manifest** и **service worker** (сборка с `vite-plugin-pwa`). Если браузер пишет, что **приложение нельзя установить**:
@@ -52,21 +64,15 @@
 
 1. Открой **Add New… → Project** в [дашборде команды](https://vercel.com/lessonshtml5-4866s-projects).
 2. **Import** репозитория `Rizvan-1432/InterviewPro`.
-3. **Учебное приложение** (первый проект):
+3. **Один проект** `interviewpro`:
    - **Root Directory:** `.` (корень репозитория)
-   - Framework: **Vite** (подтянется из `vercel.json`)
-   - **Build Command:** `npm run build` (уже в `vercel.json`)
+   - **Build Command:** `npm run build:vercel` (из `vercel.json`)
    - **Output Directory:** `dist`
-   - Имя проекта, например: `interviewpro` или `it-interview`
-4. **Deploy**. После деплоя при необходимости добавь **Environment Variables**:
-   - `VITE_API_URL` — URL продакшен-API (Render/Railway), если каталог с сервера нужен. Без переменной работает встроенный каталог из `src/data/questions.ts`.
-5. **Админка** (второй проект в той же команде):
-   - Снова **Import** тот же репозиторий.
-   - **Root Directory:** `apps/admin`
-   - Остальное из `apps/admin/vercel.json`
-   - Имя, например: `interviewpro-admin`
+4. **Deploy**. Переменные при необходимости:
+   - `VITE_API_URL` — URL API (Render/Railway) для каталога в тренажёре.
+5. Админка на том же URL: **`/admin`** (отдельный проект Vercel не нужен).
 
-Автодеплой: каждый push в ветку, выбранную в Vercel (обычно `main`), пересобирает проект.
+Автодеплой: push в `main` → пересборка `interviewpro`.
 
 ## Вариант B — Vercel CLI
 
@@ -75,27 +81,16 @@
 Из корня репозитория:
 
 ```bash
-# учебное приложение
-npm run vercel:link:app    # один раз: выбери команду lessonshtml5-4866s-projects
+npm run vercel:link:app
 npm run vercel:deploy:app
-
-# админка (деплой из корня репозитория — нужен общий src/)
-vercel link --project admin --scope lessonshtml5-4866s-projects
-npm run vercel:deploy:admin
 ```
 
-С токеном без интерактива:
+## CORS и API
 
-```bash
-export VERCEL_TOKEN="..."
-npm run vercel:deploy:app
-npm run vercel:deploy:admin
-```
+На API (Render) в `CORS_ORIGINS` достаточно одного origin приложения:
 
-## CORS и админка
+`https://interviewpro-lessonshtml5-4866s-projects.vercel.app`
 
-Если API уже на Render/Railway, обнови `CORS_ORIGINS` на API двумя URL вида:
-
-`https://<app>.vercel.app,https://<admin>.vercel.app`
+(админка на том же домене, путь `/admin`)
 
 Подробнее: [DEPLOY.md](./DEPLOY.md).
