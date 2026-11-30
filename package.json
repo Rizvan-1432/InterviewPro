@@ -22,6 +22,7 @@
     "build:api": "npm run build -w @interviewpro/api",
     "check": "npm run typecheck && npm run lint",
     "preview": "vite preview",
+    "icons": "python3 scripts/render-app-icon.py",
     "vercel:login": "vercel login",
     "vercel:link:app": "vercel link --scope lessonshtml5-4866s-projects",
     "vercel:deploy:app": "vercel deploy --prod --scope lessonshtml5-4866s-projects",
