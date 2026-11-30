@@ -140,7 +140,6 @@ export function ProfilePage({
         <a
           className="btn btn--ghost btn--ghost-inset profile-catalog__admin"
           href={getAdminPanelUrl()}
-          target="_blank"
           rel="noopener noreferrer"
         >
           Открыть админку каталога

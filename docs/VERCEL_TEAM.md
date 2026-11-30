@@ -18,11 +18,11 @@
 
 В админке укажите **URL API** (Render/Railway) и **ADMIN_API_KEY** (как в `apps/api/.env`).
 
-### Админка белый экран или не грузится на `…/admin`
+### По `/admin` открывается тренажёр, а не админка
 
-Частая причина: rewrite `/admin/:path*` отдавал **index.html** вместо файлов `/admin/assets/*.js`. Исправлено в корневом `vercel.json` — после **Redeploy** `interviewpro` обнови страницу.
-
-Открывай админку **на домене тренажёра:** `https://…vercel.app/admin` (не обязательно отдельный проект `admin`).
+1. **Service worker (PWA)** — раньше подменял `/admin` на главный `index.html`. В `vite.config.ts` добавлен `navigateFallbackDenylist: [/^\\/admin/]`. После деплоя: жёсткое обновление (закрой PWA и зайди снова) или Chrome → Очистить данные сайта.
+2. **Сборка** — нужен `npm run build:vercel` (в `vercel.json`), чтобы в `dist/admin` лежала админка.
+3. URL: **`https://interviewpro-gamma.vercel.app/admin`** (тот же домен, что у Visit).
 
 ### Ошибка: «22 deployment files», `added 68 packages`, сборка admin падает
 

@@ -52,6 +52,8 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
         navigateFallback: '/index.html',
+        /** Иначе /admin открывает тренажёр вместо админки */
+        navigateFallbackDenylist: [/^\/admin(\/|$)/],
       },
       devOptions: {
         enabled: process.env.NODE_ENV !== 'production',
