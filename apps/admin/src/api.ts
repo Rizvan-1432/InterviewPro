@@ -57,6 +57,10 @@ export function setAdminKey(key: string) {
   localStorage.setItem(STORAGE_KEY, key.trim());
 }
 
+export function getDefaultApiUrl(): string {
+  return import.meta.env.VITE_API_URL?.trim().replace(/\/$/, '') ?? '';
+}
+
 export function getDefaultAdminKey(): string {
   const fromEnv = import.meta.env.VITE_DEFAULT_ADMIN_KEY?.trim();
   if (fromEnv) return fromEnv;

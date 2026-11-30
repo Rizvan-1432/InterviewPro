@@ -31,6 +31,6 @@ services:
           name: interviewpro-db
           property: connectionString
       - key: ADMIN_API_KEY
-        sync: false
+        value: change-me-local-admin-key
       - key: CORS_ORIGINS
         value: https://interviewpro-gamma.vercel.app

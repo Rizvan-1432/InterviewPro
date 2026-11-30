@@ -6,6 +6,7 @@ import {
   fetchQuestions,
   getAdminKey,
   getDefaultAdminKey,
+  getDefaultApiUrl,
   updateQuestion,
   type QuestionRow,
 } from './api';
@@ -32,7 +33,8 @@ export function App() {
   const [apiUrl, setApiUrl] = useState(() => {
     const stored = localStorage.getItem(STORAGE_URL) ?? '';
     if (import.meta.env.DEV && stored === 'http://localhost:3000') return '';
-    return stored;
+    if (stored) return stored;
+    return getDefaultApiUrl();
   });
   const [adminKey, setAdminKeyState] = useState(() => getAdminKey() || getDefaultAdminKey());
   const [items, setItems] = useState<QuestionRow[]>([]);

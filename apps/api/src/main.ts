@@ -1,8 +1,10 @@
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
+import { applyRenderEnvDefaults } from './render-env.defaults';
 
 async function bootstrap() {
+  applyRenderEnvDefaults();
   const app = await NestFactory.create(AppModule);
   const origins = (process.env.CORS_ORIGINS ?? 'http://localhost:5173,http://localhost:5174')
     .split(',')
