@@ -41,6 +41,8 @@
 
 **Save** → **Manual Deploy** (если нужно перезапустить).
 
+**Если в логах `dpg-…-a:5432` и P1001:** в **interviewpro-db** → **Info** скопируй **External Database URL** (должен быть хост вида `dpg-….frankfurt-postgres.render.com` и `?sslmode=require`). Вставь в **interviewpro-api** → **DATABASE_URL** (замени старое значение) → **Save** → **Deploy**. Скрипт `start:render` тоже пробует external-варианты автоматически.
+
 Проверка в браузере:
 
 - `https://ТВОЙ-СЕРВИС.onrender.com/health` → `{"status":"ok",...}`
