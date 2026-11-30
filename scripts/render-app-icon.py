@@ -113,6 +113,16 @@ def render(size: int) -> Image.Image:
     return rgb
 
 
+def render_maskable(size: int) -> Image.Image:
+    """Android maskable: символ в центральной зоне ~72%, без обрезки углов."""
+    canvas = Image.new("RGB", (size, size), BG)
+    inner = int(size * 0.72)
+    tile = render(512).resize((inner, inner), Image.Resampling.LANCZOS)
+    offset = (size - inner) // 2
+    canvas.paste(tile, (offset, offset))
+    return canvas
+
+
 def main() -> None:
     ROOT.mkdir(parents=True, exist_ok=True)
     for name, size in [
@@ -122,6 +132,11 @@ def main() -> None:
         ("favicon.png", 32),
     ]:
         render(size).save(ROOT / name, "PNG", optimize=True)
+    for name, size in [
+        ("pwa-maskable-512x512.png", 512),
+        ("pwa-maskable-192x192.png", 192),
+    ]:
+        render_maskable(size).save(ROOT / name, "PNG", optimize=True)
     print("icons written to", ROOT)
 
 
