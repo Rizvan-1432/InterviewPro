@@ -36,6 +36,9 @@
     "vercel:link:app": "vercel link --scope lessonshtml5-4866s-projects",
     "vercel:deploy:app": "vercel deploy --prod --scope lessonshtml5-4866s-projects"
   },
+  "optionalDependencies": {
+    "@rollup/rollup-darwin-arm64": "^4.69.0"
+  },
   "dependencies": {
     "react": "^19.2.0",
     "react-dom": "^19.2.0"

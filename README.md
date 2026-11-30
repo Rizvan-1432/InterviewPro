@@ -21,6 +21,8 @@
 npm install
 ```
 
+Если `npm run dev:admin` падает с `@rollup/rollup-darwin-arm64`: из корня выполни `rm -rf node_modules && npm install` (на Mac ARM).
+
 Скопируй конфиг API (один раз):
 
 ```bash
