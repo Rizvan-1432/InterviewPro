@@ -22,7 +22,7 @@
    Прямо: [New Blueprint](https://dashboard.render.com/blueprints/new) → **Connect repository** → InterviewPro.
 4. **Apply** — создадутся **interviewpro-db** и **interviewpro-api** (первая сборка 5–15 мин).
 
-Сборка: `npm run build:api:render` (миграции Prisma + build Nest + seed вопросов).
+Сборка: `npm run build:api:render` (только compile Nest). Миграции и seed — при **старте** (`npm run start:render`), когда API уже видит PostgreSQL.
 
 ---
 
@@ -85,8 +85,8 @@ npm run dev:stack
 ## Команды из корня репозитория
 
 ```bash
-npm run build:api:render   # как на Render: migrate + build + seed
-npm run start:prod -w @interviewpro/api
+npm run build:api:render   # как на Render: только build
+npm run start:render       # migrate + seed + API (на Render — start command)
 ```
 
 ---
@@ -95,7 +95,8 @@ npm run start:prod -w @interviewpro/api
 
 | Симптом | Решение |
 |---------|---------|
-| Render: `npm error` / `package-lock.json` out of sync, `Missing: @emnapi/...` | После `npm install` на Mac/Linux закоммить `package-lock.json`. Build: `NPM_CONFIG_PRODUCTION=false npm ci && npm run build:api:render`. **Manual Deploy**. |
+| Render: `npm error` / `package-lock.json` out of sync | Закоммить обновлённый `package-lock.json`. |
+| Render: `P1001: Can't reach database` **на build** | Нормально для старой схемы. Нужен **Start**: `npm run start:render` (миграции при запуске, не при сборке). |
 | Админка: API ошибка на Vercel | Нет `VITE_API_URL` или redeploy после добавления |
 | Ключ не принимается | `ADMIN_API_KEY` на Render ≠ значение в форме админки |
 | CORS / Failed to fetch | Добавить точный origin в `CORS_ORIGINS` |

@@ -18,8 +18,9 @@ services:
     branch: main
     autoDeploy: true
     rootDir: .
+    # Миграции и seed — в start:render (на этапе build БД на Render часто недоступна).
     buildCommand: NPM_CONFIG_PRODUCTION=false npm ci && npm run build:api:render
-    startCommand: npm run start:prod -w @interviewpro/api
+    startCommand: npm run start:render
     healthCheckPath: /health
     envVars:
       - key: NODE_VERSION
