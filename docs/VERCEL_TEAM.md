@@ -18,6 +18,12 @@
 
 В админке укажите **URL API** (Render/Railway) и **ADMIN_API_KEY** (как в `apps/api/.env`).
 
+### Админка белый экран или не грузится на `…/admin`
+
+Частая причина: rewrite `/admin/:path*` отдавал **index.html** вместо файлов `/admin/assets/*.js`. Исправлено в корневом `vercel.json` — после **Redeploy** `interviewpro` обнови страницу.
+
+Открывай админку **на домене тренажёра:** `https://…vercel.app/admin` (не обязательно отдельный проект `admin`).
+
 ### Ошибка: «22 deployment files», `added 68 packages`, сборка admin падает
 
 Это проект Vercel **`admin`** (Root Directory = `apps/admin`). Туда **не** нужно пушить админку.
