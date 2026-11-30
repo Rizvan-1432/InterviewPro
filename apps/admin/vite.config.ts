@@ -7,7 +7,7 @@ export default defineConfig({
   plugins: [react()],
   resolve: {
     alias: {
-      '@ip': path.resolve(__dirname, '../../src'),
+      '@ip': path.resolve(__dirname, 'src/_catalog'),
     },
   },
   server: {

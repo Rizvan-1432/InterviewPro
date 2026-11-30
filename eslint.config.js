@@ -15,6 +15,7 @@ export default tseslint.config(
       'apps/admin',
       'apps/api/dist',
       'apps/admin/dist',
+      'apps/admin/src/_catalog',
     ],
   },
   {

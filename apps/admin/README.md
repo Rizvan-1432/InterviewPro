@@ -4,12 +4,12 @@
 
 ## Production (Vercel)
 
-**Не используйте отдельный проект Vercel с Root Directory = `apps/admin`** — админка импортирует общий код из `../../src`, без корня репозитория сборка падает (в логе ~22 файла и `added 68 packages`).
+**Основной способ:** проект **`interviewpro`**, URL `https://<домен>/admin` (`npm run build:vercel`).
 
-Админка публикуется **вместе с тренажёром**:
+**Отдельный проект `admin`** (Root `apps/admin`) тоже собирается: каталог в `src/_catalog/` (копия из `src/`). После правок в `src/constants` или `src/types.ts` выполни из корня:
 
-- проект **`interviewpro`**, Root Directory **`.`**
-- сборка `npm run build:vercel` (см. корневой `vercel.json`)
-- URL: `https://<домен>/admin`
+```bash
+npm run sync:admin-catalog
+```
 
 См. [docs/VERCEL_TEAM.md](../../docs/VERCEL_TEAM.md).

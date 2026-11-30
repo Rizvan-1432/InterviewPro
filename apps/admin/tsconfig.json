@@ -14,9 +14,11 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
+    "baseUrl": ".",
     "paths": {
-      "@ip/*": ["../../src/*"]
+      "@ip/*": ["src/_catalog/*"],
+      "@ip/types": ["src/_catalog/types.ts"]
     }
   },
-  "include": ["src", "../../src/constants/**/*.ts", "../../src/types.ts"]
+  "include": ["src"]
 }
