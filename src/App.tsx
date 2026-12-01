@@ -10,6 +10,7 @@ import { HomePage } from './pages/HomePage';
 import { LearnedPage } from './pages/LearnedPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { StudyPage } from './pages/StudyPage';
+import { PwaUpdatePrompt } from './components/PwaUpdatePrompt';
 
 function AppShell() {
   const [tab, setTab] = useState<AppTab>('home');
@@ -42,6 +43,7 @@ function AppShell() {
           </div>
         </QuestionsGate>
         <BottomNav active={tab} onChange={setTab} />
+        <PwaUpdatePrompt />
       </div>
   );
 }

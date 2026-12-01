@@ -1,4 +1,5 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
+import { activateWaitingServiceWorker, checkForAppUpdate } from '../lib/pwaUpdate';
 import { PageHeader } from '../components/PageHeader';
 import { Screen } from '../components/Screen';
 import { CATEGORY_SHORT, categoryIdsOrdered } from '../constants/categories';
@@ -31,6 +32,27 @@ export function ProfilePage({
   known,
   onClear,
 }: ProfilePageProps) {
+  const [updateMsg, setUpdateMsg] = useState<string | null>(null);
+
+  const onCheckAppUpdate = async () => {
+    setUpdateMsg('Проверяем…');
+    const result = await checkForAppUpdate();
+    if (result === 'unsupported') {
+      setUpdateMsg('Откройте сайт в Chrome и установите приложение заново.');
+      return;
+    }
+    if (result === 'waiting') {
+      await activateWaitingServiceWorker();
+      setUpdateMsg('Обновление найдено. Страница перезагрузится…');
+      window.setTimeout(() => window.location.reload(), 600);
+      return;
+    }
+    setUpdateMsg(
+      result === 'current'
+        ? 'Сейчас последняя версия. Если интерфейс старый — закройте приложение полностью и откройте снова.'
+        : 'Готово.',
+    );
+  };
   const questions = useQuestions();
   const { state: catalogState } = useQuestionsCatalog();
   const reloadCatalog = useReloadQuestions();
@@ -116,6 +138,18 @@ export function ProfilePage({
             </li>
           ))}
         </ul>
+      </section>
+
+      <section className="panel panel--soft" aria-label="Обновление приложения">
+        <h2 className="section-title">Версия приложения</h2>
+        <p className="profile-pwa-update__hint">
+          На Android обновление приходит не сразу. Нажмите проверку или подождите зелёную плашку «Обновить» внизу
+          экрана.
+        </p>
+        <button type="button" className="btn btn--ghost btn--ghost-inset" onClick={() => void onCheckAppUpdate()}>
+          Проверить обновление
+        </button>
+        {updateMsg ? <p className="profile-pwa-update__hint">{updateMsg}</p> : null}
       </section>
 
       <section className="panel panel--soft profile-catalog" aria-label="Каталог вопросов">

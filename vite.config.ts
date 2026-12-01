@@ -6,7 +6,8 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
-      registerType: 'autoUpdate',
+      registerType: 'prompt',
+      injectRegister: null,
       includeAssets: ['favicon.png', 'pwa-*.png'],
       manifest: {
         id: '/',
@@ -51,6 +52,9 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+        skipWaiting: true,
+        clientsClaim: true,
+        cleanupOutdatedCaches: true,
         /** Без navigateFallback: иначе SW подменяет /admin на тренажёр */
         navigateFallback: undefined,
         navigateFallbackDenylist: [/^\/admin(\/|$)/],

@@ -1871,6 +1871,47 @@ select {
   color: var(--muted-deep);
 }
 
+.pwa-update {
+  position: fixed;
+  z-index: 300;
+  left: 12px;
+  right: 12px;
+  bottom: calc(var(--nav-h) + 12px + env(safe-area-inset-bottom, 0));
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
+  background: var(--card);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+.pwa-update__text {
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.pwa-update__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pwa-update__actions .btn {
+  min-height: 44px;
+  padding: 10px 14px;
+  font-size: 14px;
+}
+
+.profile-pwa-update__hint {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
 @media (min-width: 520px) {
   .modal__head {
     padding-left: max(20px, calc((100% - var(--max)) / 2));
