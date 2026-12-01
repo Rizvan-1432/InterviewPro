@@ -10,7 +10,10 @@ export function PageHeader({ eyebrow, title, lede, back }: PageHeaderProps) {
     <header className="page-header">
       {back ? (
         <button type="button" className="page-header__back" onClick={back.onClick}>
-          <span aria-hidden="true">←</span> {back.label}
+          <span className="page-header__back-icon" aria-hidden="true">
+            ←
+          </span>
+          <span className="page-header__back-label">{back.label}</span>
         </button>
       ) : null}
       <p className="page-header__eyebrow">{eyebrow}</p>

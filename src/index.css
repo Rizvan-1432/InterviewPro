@@ -1185,9 +1185,10 @@ select {
 .page-header__back {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   margin: 0 0 10px;
-  padding: 6px 10px 6px 6px;
+  padding: 8px 12px 8px 10px;
   border: 1px solid var(--border);
   border-radius: 999px;
   background: color-mix(in srgb, var(--card) 80%, var(--bg));
@@ -1195,7 +1196,27 @@ select {
   font: inherit;
   font-size: 13px;
   font-weight: 500;
+  line-height: 1;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.page-header__back-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 1em;
+  height: 1em;
+  font-size: 15px;
+  line-height: 1;
+  /* Символ ← на iOS/Android часто ниже optical center текста */
+  transform: translateY(-0.06em);
+}
+
+.page-header__back-label {
+  display: block;
+  line-height: 1.2;
 }
 
 .page-header__back:hover {
