@@ -10,9 +10,22 @@ export function PageHeader({ eyebrow, title, lede, back }: PageHeaderProps) {
     <header className="page-header">
       {back ? (
         <button type="button" className="page-header__back" onClick={back.onClick}>
-          <span className="page-header__back-icon" aria-hidden="true">
-            ←
-          </span>
+          <svg
+            className="page-header__back-icon"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M15 18l-6-6 6-6"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
           <span className="page-header__back-label">{back.label}</span>
         </button>
       ) : null}

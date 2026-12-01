@@ -1202,21 +1202,16 @@ select {
 }
 
 .page-header__back-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: block;
   flex-shrink: 0;
-  width: 1em;
-  height: 1em;
-  font-size: 15px;
-  line-height: 1;
-  /* Символ ← на iOS/Android часто ниже optical center текста */
-  transform: translateY(-0.06em);
+  width: 16px;
+  height: 16px;
 }
 
 .page-header__back-label {
   display: block;
-  line-height: 1.2;
+  line-height: 16px;
+  padding-top: 1px;
 }
 
 .page-header__back:hover {
