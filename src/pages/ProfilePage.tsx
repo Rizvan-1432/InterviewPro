@@ -140,7 +140,7 @@ export function ProfilePage({
         </ul>
       </section>
 
-      <section className="panel panel--soft" aria-label="Обновление приложения">
+      <section className="panel panel--soft profile-pwa-update" aria-label="Обновление приложения">
         <h2 className="section-title">Версия приложения</h2>
         <p className="profile-pwa-update__hint">
           На Android обновление приходит не сразу. Нажмите проверку или подождите зелёную плашку «Обновить» внизу

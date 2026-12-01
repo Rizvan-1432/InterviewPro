@@ -1501,6 +1501,11 @@ select {
 
 .profile-cats {
   margin-top: 8px;
+  margin-bottom: 20px;
+}
+
+.profile-pwa-update {
+  margin-top: 0;
 }
 
 .progress-list--cards {
@@ -1901,10 +1906,16 @@ select {
 }
 
 .profile-pwa-update__hint {
-  margin: 8px 0 0;
+  margin: 0;
+  max-width: 36ch;
   font-size: 13px;
   color: var(--muted);
   line-height: 1.45;
+}
+
+.profile-pwa-update .btn {
+  width: 100%;
+  max-width: 280px;
 }
 
 @media (min-width: 520px) {
