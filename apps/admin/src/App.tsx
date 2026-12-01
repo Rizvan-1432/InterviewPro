@@ -15,6 +15,8 @@ import { QuestionBoard } from './components/QuestionBoard';
 import { QuestionEditor } from './components/QuestionEditor';
 import { AdminAccessNote } from './components/AdminAccessNote';
 import { SetupBanner } from './components/SetupBanner';
+import { EditorSheet } from './components/EditorSheet';
+import { useToast } from './components/Toast';
 import { notifyQuestionsCatalogChanged } from './lib/questionsSync';
 
 const STORAGE_URL = 'interviewpro-admin-api-url';
@@ -30,6 +32,7 @@ const emptyForm = (): QuestionRow => ({
 });
 
 export function App() {
+  const { showToast } = useToast();
   const [apiUrl, setApiUrl] = useState(() => {
     const stored = localStorage.getItem(STORAGE_URL) ?? '';
     if (import.meta.env.DEV && stored === 'http://localhost:3000') return '';
@@ -110,6 +113,7 @@ export function App() {
       setForm(null);
       await reload();
       notifyQuestionsCatalogChanged();
+      showToast(isNew ? 'Вопрос создан' : 'Изменения сохранены', 'success');
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Ошибка сохранения');
     } finally {
@@ -125,6 +129,7 @@ export function App() {
       if (form?.id === id) setForm(null);
       await reload();
       notifyQuestionsCatalogChanged();
+      showToast('Вопрос удалён', 'success');
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Ошибка удаления');
     }
@@ -143,6 +148,7 @@ export function App() {
       if (form?.id && ids.includes(form.id)) setForm(null);
       await reload();
       notifyQuestionsCatalogChanged();
+      showToast(`Удалено вопросов: ${deleted}`, 'success');
       if (deleted !== ids.length) {
         setError(`Удалено ${deleted} из ${ids.length} (часть id не найдена в БД).`);
       }
@@ -181,17 +187,6 @@ export function App() {
         </pre>
       ) : null}
 
-      {form ? (
-        <QuestionEditor
-          form={form}
-          isNew={isNew}
-          saving={saving}
-          onChange={setForm}
-          onSave={() => void submitForm()}
-          onCancel={() => setForm(null)}
-        />
-      ) : null}
-
       <QuestionBoard
         items={items}
         loading={loading}
@@ -212,6 +207,19 @@ export function App() {
         onBulkDelete={(ids) => void onBulkDelete(ids)}
         onResetFilters={resetFilters}
       />
+
+      <EditorSheet open={Boolean(form)} onClose={() => setForm(null)}>
+        {form ? (
+          <QuestionEditor
+            form={form}
+            isNew={isNew}
+            saving={saving}
+            onChange={setForm}
+            onSave={() => void submitForm()}
+            onCancel={() => setForm(null)}
+          />
+        ) : null}
+      </EditorSheet>
     </div>
   );
 }

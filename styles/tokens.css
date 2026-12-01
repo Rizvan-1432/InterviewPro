@@ -1,0 +1,33 @@
+/**
+ * Общие design tokens InterviewPro (тренажёр + админка).
+ * GRAPHITE + LIME, без glass/blur.
+ */
+:root {
+  --bg: #111412;
+  --bg-elevated: #151a16;
+  --surface: #1b211d;
+  --surface-2: #151a16;
+  --card: #222923;
+  --border: #303931;
+  --text: #f4f2e9;
+  --muted: #a1a99f;
+  --muted-deep: #70796f;
+  --accent: #d7ff65;
+  --accent-secondary: #a6c957;
+  --accent-dim: color-mix(in srgb, var(--accent) 12%, transparent);
+  --ok: #75d69a;
+  --warn: #f2c56b;
+  --error: #ff7777;
+  --font: 'Manrope', system-ui, sans-serif;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-md: 15px;
+  --text-base: 16px;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5rem;
+  --radius: 14px;
+  --radius-sm: 8px;
+  --level-junior: var(--ok);
+  --level-middle: var(--warn);
+  --level-senior: var(--error);
+}

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   fetchHealth,
   getAdminKey,
@@ -36,6 +36,12 @@ export function ConnectionPanel({
   onCheck,
 }: ConnectionPanelProps) {
   const [checking, setChecking] = useState(false);
+  const connected = apiOnline === true && keyOk === true;
+  const [expanded, setExpanded] = useState(() => !connected);
+
+  useEffect(() => {
+    if (connected) setExpanded(false);
+  }, [connected]);
 
   const persistConnectionFields = () => {
     const url =
@@ -64,9 +70,22 @@ export function ConnectionPanel({
   };
 
   return (
-    <section className="panel panel--connection" aria-label="Подключение к API">
-      <div className="status-bar">
-        <h2 className="status-bar__title">Подключение</h2>
+    <section
+      className={`panel panel--connection${expanded ? ' panel--connection-open' : ' panel--connection-collapsed'}`}
+      aria-label="Подключение к API"
+    >
+      <div className="status-bar status-bar--connection">
+        <button
+          type="button"
+          className="status-bar__toggle"
+          aria-expanded={expanded}
+          onClick={() => setExpanded((v) => !v)}
+        >
+          <h2 className="status-bar__title">Подключение</h2>
+          <span className="status-bar__chev" aria-hidden="true">
+            {expanded ? '▾' : '▸'}
+          </span>
+        </button>
         <div className="status-bar__chips">
           <StatusChip label="API" ok={apiOnline} pending={checking && apiOnline === null} />
           <StatusChip label="Ключ" ok={keyOk} pending={checking && keyOk === null} />
@@ -75,6 +94,11 @@ export function ConnectionPanel({
           ↻
         </button>
       </div>
+      {expanded ? null : connected ? (
+        <p className="admin__hint admin__hint--compact">API и ключ в порядке. Нажмите «Подключение», чтобы изменить.</p>
+      ) : null}
+      {expanded ? (
+        <>
       <p className="admin__hint">
         {import.meta.env.DEV ? (
           <>
@@ -146,6 +170,8 @@ export function ConnectionPanel({
           {checking ? 'Проверка…' : 'Проверить связь'}
         </button>
       </div>
+        </>
+      ) : null}
     </section>
   );
 }

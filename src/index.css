@@ -1,13 +1,9 @@
+@import '../styles/tokens.css';
+
 :root {
-  --bg: #111412;
-  --bg-elevated: #151a16;
   --surface: #1b211d;
   --card: #222923;
-  --border: #303931;
-  --text: #f4f2e9;
-  --muted: #a1a99f;
   --muted-deep: #70796f;
-  --accent: #d7ff65;
   --accent-secondary: #a6c957;
   --accent-dim: rgba(215, 255, 101, 0.12);
   --accent-glow: rgba(215, 255, 101, 0.22);

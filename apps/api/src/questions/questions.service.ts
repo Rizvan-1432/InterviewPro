@@ -15,6 +15,8 @@ export type QuestionResponse = {
   title: string;
   answer: string;
   tags: string[];
+  createdAt: string;
+  updatedAt: string;
 };
 
 @Injectable()
@@ -31,6 +33,8 @@ export class QuestionsService {
       title: row.title,
       answer: row.answer,
       tags: row.tags,
+      createdAt: row.createdAt.toISOString(),
+      updatedAt: row.updatedAt.toISOString(),
     };
   }
 

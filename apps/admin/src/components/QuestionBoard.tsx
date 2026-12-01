@@ -3,7 +3,10 @@ import { CATEGORY_ORDER, type StudyCategoryId } from '@ip/constants/categories';
 import { subcategoriesFor, subcategoryLabel } from '@ip/constants/categorySubcategories';
 import { CATEGORY_LABELS } from '@ip/types';
 import type { QuestionRow } from '../api';
+import { formatQuestionDate, sortQuestions, type SortMode } from '../lib/sortQuestions';
 import { FilterSelect } from './FilterSelect';
+
+const SORT_STORAGE = 'interviewpro-admin-sort';
 
 type QuestionBoardProps = {
   items: QuestionRow[];
@@ -41,6 +44,14 @@ export function QuestionBoard({
   onResetFilters,
 }: QuestionBoardProps) {
   const [selected, setSelected] = useState<Set<string>>(() => new Set());
+  const [sortMode, setSortMode] = useState<SortMode>(() => {
+    const s = localStorage.getItem(SORT_STORAGE);
+    return s === 'difficulty' || s === 'category' ? s : 'date';
+  });
+
+  useEffect(() => {
+    localStorage.setItem(SORT_STORAGE, sortMode);
+  }, [sortMode]);
   const filtersActive = Boolean(query || filterCategory || filterSubcategory || filterDifficulty);
   const stats = useMemo(() => {
     const byDiff: Record<string, number> = { junior: 0, middle: 0, senior: 0 };
@@ -79,8 +90,8 @@ export function QuestionBoard({
     if (filterCategory) list = list.filter((it) => it.category === filterCategory);
     if (filterSubcategory) list = list.filter((it) => it.subcategory === filterSubcategory);
     if (filterDifficulty) list = list.filter((it) => it.difficulty === filterDifficulty);
-    return list;
-  }, [filterCategory, filterDifficulty, filterSubcategory, items, query]);
+    return sortQuestions(list, sortMode);
+  }, [filterCategory, filterDifficulty, filterSubcategory, items, query, sortMode]);
 
   const categoryOptions = useMemo(
     () => CATEGORY_ORDER.map((id) => ({ id, label: CATEGORY_LABELS[id] })),
@@ -133,6 +144,11 @@ export function QuestionBoard({
         <span className="stat">Middle: {stats.byDiff.middle ?? 0}</span>
         <span className="stat">Senior: {stats.byDiff.senior ?? 0}</span>
         <span className="stat stat--accent">Показано: {filtered.length}</span>
+      </div>
+
+      <div className="board-sort">
+        <span className="board-sort__label">Сортировка</span>
+        <SortTabs value={sortMode} onChange={setSortMode} />
       </div>
 
       <BoardToolbar
@@ -196,7 +212,11 @@ export function QuestionBoard({
           </thead>
           <tbody>
             {filtered.map((row) => (
-              <tr key={row.id} className={selected.has(row.id) ? 'table__row--selected' : undefined}>
+              <tr
+                key={row.id}
+                className={`question-card table__row--level-${row.difficulty}${selected.has(row.id) ? ' table__row--selected' : ''}`}
+                data-difficulty={row.difficulty}
+              >
                 <td className="table__check">
                   <input
                     type="checkbox"
@@ -208,7 +228,15 @@ export function QuestionBoard({
                 </td>
                 <td>
                   <div className="table__title">{row.title}</div>
-                  <div className="table__meta">{row.id}</div>
+                  <div className="table__meta">
+                    {row.id}
+                    {row.updatedAt ? (
+                      <>
+                        {' · '}
+                        <span className="table__date">изм. {formatQuestionDate(row.updatedAt)}</span>
+                      </>
+                    ) : null}
+                  </div>
                 </td>
                 <td>
                   {(CATEGORY_LABELS as Record<string, string>)[row.category] ?? row.category}
@@ -267,6 +295,30 @@ function EmptyFiltersMessage({
       <button type="button" className="btn btn--ghost" onClick={onResetFilters}>
         Сбросить фильтры
       </button>
+    </div>
+  );
+}
+
+function SortTabs({ value, onChange }: { value: SortMode; onChange: (m: SortMode) => void }) {
+  const tabs: { id: SortMode; label: string }[] = [
+    { id: 'date', label: 'Дата' },
+    { id: 'difficulty', label: 'Уровень' },
+    { id: 'category', label: 'Категория' },
+  ];
+  return (
+    <div className="sort-tabs" role="tablist" aria-label="Сортировка списка">
+      {tabs.map((t) => (
+        <button
+          key={t.id}
+          type="button"
+          role="tab"
+          aria-selected={value === t.id}
+          className={`sort-tabs__btn${value === t.id ? ' sort-tabs__btn--active' : ''}`}
+          onClick={() => onChange(t.id)}
+        >
+          {t.label}
+        </button>
+      ))}
     </div>
   );
 }

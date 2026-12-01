@@ -7,6 +7,8 @@ export type QuestionRow = {
   title: string;
   answer: string;
   tags: string[];
+  createdAt?: string;
+  updatedAt?: string;
 };
 
 const STORAGE_KEY = 'interviewpro-admin-key';
