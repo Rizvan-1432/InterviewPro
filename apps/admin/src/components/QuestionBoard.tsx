@@ -6,7 +6,8 @@ import type { QuestionRow } from '../api';
 import { formatQuestionDate, sortQuestions, type SortMode } from '../lib/sortQuestions';
 import { FilterSelect } from './FilterSelect';
 
-const SORT_STORAGE = 'interviewpro-admin-sort';
+/** v2: «date» = createdAt ASC (порядок добавления), не updatedAt DESC. */
+const SORT_STORAGE = 'interviewpro-admin-sort-v2';
 
 type QuestionBoardProps = {
   items: QuestionRow[];
@@ -230,7 +231,7 @@ export function QuestionBoard({
             </tr>
           </thead>
           <tbody>
-            {filtered.map((row) => (
+            {filtered.map((row, index) => (
               <tr
                 key={row.id}
                 className={`question-card table__row--level-${row.difficulty}${selected.has(row.id) ? ' table__row--selected' : ''}`}
@@ -246,13 +247,18 @@ export function QuestionBoard({
                   />
                 </td>
                 <td>
-                  <div className="table__title">{row.title}</div>
+                  <div className="table__title">
+                    <span className="table__ord" title="Порядок добавления">
+                      #{index + 1}
+                    </span>{' '}
+                    {row.title}
+                  </div>
                   <div className="table__meta">
                     {row.id}
-                    {row.updatedAt ? (
+                    {row.createdAt ? (
                       <>
                         {' · '}
-                        <span className="table__date">изм. {formatQuestionDate(row.updatedAt)}</span>
+                        <span className="table__date">доб. {formatQuestionDate(row.createdAt)}</span>
                       </>
                     ) : null}
                   </div>

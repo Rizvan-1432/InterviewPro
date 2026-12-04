@@ -27,6 +27,8 @@ export type Question = {
   title: string;
   answer: string;
   tags: string[];
+  /** Порядок добавления из API (ISO). */
+  createdAt?: string;
 };
 
 export const CATEGORY_LABELS: Record<Exclude<CategoryId, 'all'>, string> = {

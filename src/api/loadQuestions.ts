@@ -19,7 +19,19 @@ export async function loadQuestions(): Promise<{ items: Question[]; source: Ques
     try {
       const res = await fetch(`${base}/questions`);
       if (res.ok) {
-        const items = (await res.json()) as Question[];
+        const raw = (await res.json()) as Array<Question & { createdAt?: string }>;
+        // API уже отдаёт createdAt ASC — сохраняем поля и этот порядок.
+        const items: Question[] = raw.map((q) => ({
+          id: q.id,
+          category: q.category,
+          subcategory: q.subcategory,
+          framework: q.framework,
+          difficulty: q.difficulty,
+          title: q.title,
+          answer: q.answer,
+          tags: Array.isArray(q.tags) ? q.tags : [],
+          createdAt: q.createdAt,
+        }));
         return { items, source: 'api' };
       }
     } catch {
