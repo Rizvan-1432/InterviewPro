@@ -53,6 +53,14 @@ const DEVOPS: SubcategoryMeta[] = [
   meta('iac', 'Infrastructure as Code', 'IaC'),
 ];
 
+const VIBE_CODER: SubcategoryMeta[] = [
+  meta('ai_tools', 'AI-инструменты', 'AI'),
+  meta('prompting', 'Prompting', 'Pr'),
+  meta('context', 'Контекст и спецификации', 'Ctx'),
+  meta('automation', 'Автоматизация', 'Auto'),
+  meta('shipping', 'Проверка и релиз', 'Ship'),
+];
+
 const SECURITY: SubcategoryMeta[] = [
   meta('owasp', 'OWASP Top 10', 'OW'),
   meta('auth', 'Аутентификация', 'Au'),
@@ -90,6 +98,7 @@ export const CATEGORY_SUBCATEGORIES: Record<StudyCategoryId, readonly Subcategor
   databases: DATABASES,
   networks: NETWORKS,
   devops: DEVOPS,
+  vibe_coder: VIBE_CODER,
   security: SECURITY,
   algorithms: ALGORITHMS,
   system_design: SYSTEM_DESIGN,

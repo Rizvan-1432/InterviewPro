@@ -11,6 +11,7 @@ export type CategoryId =
   | 'databases'
   | 'networks'
   | 'devops'
+  | 'vibe_coder'
   | 'security'
   | 'algorithms'
   | 'system_design';
@@ -35,6 +36,7 @@ export const CATEGORY_LABELS: Record<Exclude<CategoryId, 'all'>, string> = {
   databases: 'Базы данных',
   networks: 'Сети',
   devops: 'DevOps',
+  vibe_coder: 'Vibe Coder',
   security: 'Безопасность',
   algorithms: 'Алгоритмы',
   system_design: 'System Design',
