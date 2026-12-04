@@ -166,6 +166,25 @@ export function QuestionBoard({
         onResetFilters={onResetFilters}
       />
 
+      {filtered.length > 0 ? (
+        <div className="select-bar" role="group" aria-label="Массовое выделение">
+          <button type="button" className="btn btn--ghost btn--sm" onClick={toggleAllFiltered}>
+            {allFilteredSelected ? 'Снять все' : 'Выбрать все'}
+          </button>
+          <button
+            type="button"
+            className="btn btn--ghost btn--sm"
+            onClick={clearSelection}
+            disabled={selectedCount === 0}
+          >
+            Очистить выбор
+          </button>
+          <span className="select-bar__meta">
+            В текущем списке: <strong>{filtered.length}</strong>
+          </span>
+        </div>
+      ) : null}
+
       {loading ? <p className="admin__hint">Загрузка…</p> : null}
 
       {selectedCount > 0 ? (
