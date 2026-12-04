@@ -54,11 +54,16 @@ const DEVOPS: SubcategoryMeta[] = [
 ];
 
 const VIBE_CODER: SubcategoryMeta[] = [
-  meta('ai_tools', 'AI-инструменты', 'AI'),
-  meta('prompting', 'Prompting', 'Pr'),
-  meta('context', 'Контекст и спецификации', 'Ctx'),
-  meta('automation', 'Автоматизация', 'Auto'),
-  meta('shipping', 'Проверка и релиз', 'Ship'),
+  meta('ai_vibe', 'AI и Vibe Coding', 'AI'),
+  meta('cursor_stack', 'Cursor, Rules, Skills, MCP и агенты', 'Cur'),
+  meta('frontend', 'Frontend', 'FE'),
+  meta('backend_api', 'Backend и API', 'API'),
+  meta('databases', 'Базы данных', 'DB'),
+  meta('security', 'Безопасность', 'Sec'),
+  meta('git_qa', 'Git, тестирование и QA', 'QA'),
+  meta('devops_deploy', 'DevOps и Deployment', 'Ops'),
+  meta('architecture_perf', 'Архитектура и производительность', 'Arc'),
+  meta('advanced_agents', 'AI Agents и продвинутая разработка', 'A+'),
 ];
 
 const SECURITY: SubcategoryMeta[] = [
