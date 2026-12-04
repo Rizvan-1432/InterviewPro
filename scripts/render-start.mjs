@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Старт API на Render: ждём БД → migrate → seed → Nest.
+ * Старт API на Render: ждём БД → migrate → seed (только если БД пустая) → Nest.
+ * Повторный seed с затиранием каталога: Environment FORCE_SEED=1.
  */
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';

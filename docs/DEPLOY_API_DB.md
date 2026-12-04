@@ -88,8 +88,10 @@ npm run dev:stack
 
 ```bash
 npm run build:api:render   # как на Render: только build
-npm run start:render       # migrate + seed + API (на Render — start command)
+npm run start:render       # migrate + seed(если БД пустая) + API (на Render — start command)
 ```
+
+**Seed на Render:** если в PostgreSQL уже есть вопросы, seed **не запускается** — иначе после каждого push возвращались удалённые и затирались правки из админки. Принудительно: Environment `FORCE_SEED=1` → Redeploy → убрать переменную.
 
 ---
 
@@ -103,6 +105,7 @@ npm run start:render       # migrate + seed + API (на Render — start command
 | Админка: API ошибка на Vercel | Нет `VITE_API_URL` или redeploy после добавления |
 | Ключ не принимается | `ADMIN_API_KEY` на Render ≠ значение в форме админки |
 | CORS / Failed to fetch | Добавить точный origin в `CORS_ORIGINS` |
-| Пустой каталог | Логи сборки Render: упал `seed`; вручную: `DATABASE_URL=… npm run seed -w @interviewpro/api` |
+| После каждого push снова старые вопросы | Было: seed на каждый старт. Исправлено: seed только для пустой БД. Уже залитые вопросы удалите в админке ещё раз после деплоя фикса. |
+| Пустой каталог | Первый старт: seed должен залить файл. Логи: `Пустая БД — загружаю…`. Вручную: `DATABASE_URL=… npm run seed -w @interviewpro/api` |
 
 См. также [DEPLOY.md](./DEPLOY.md), [VERCEL_TEAM.md](./VERCEL_TEAM.md).
