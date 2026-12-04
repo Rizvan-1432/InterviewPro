@@ -88,7 +88,12 @@ export function App() {
 
   const openNew = () => {
     setIsNew(true);
-    setForm(emptyForm());
+    const draft = emptyForm();
+    draft.id = ensureUniqueQuestionId(
+      suggestQuestionId(draft.category, draft.subcategory ?? '', draft.title),
+      items.map((q) => q.id),
+    );
+    setForm(draft);
     setError(null);
   };
 
@@ -104,8 +109,12 @@ export function App() {
     setError(null);
     let id = form.id.trim();
     if (isNew) {
+      // Не переиспользуем занятый id вроде vibe-general-question — всегда уникализируем.
+      const preferredBusy = items.some((q) => q.id.toLowerCase() === id.toLowerCase());
       const base =
-        id || suggestQuestionId(form.category, form.subcategory ?? '', form.title);
+        !id || preferredBusy
+          ? suggestQuestionId(form.category, form.subcategory ?? '', form.title)
+          : id;
       id = ensureUniqueQuestionId(
         base,
         items.map((q) => q.id),
@@ -122,8 +131,13 @@ export function App() {
       updatedAt: undefined,
     };
     try {
-      if (isNew) await createQuestion(payload);
-      else await updateQuestion(form.id, payload);
+      if (isNew) {
+        const created = await createQuestion(payload);
+        // API мог подобрать id-2, если пришёл занятый — синхронизируем форму.
+        if (created.id !== id) setForm({ ...form, id: created.id });
+      } else {
+        await updateQuestion(form.id, payload);
+      }
       setForm(null);
       await reload();
       notifyQuestionsCatalogChanged();

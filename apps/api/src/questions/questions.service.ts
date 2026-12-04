@@ -60,11 +60,28 @@ export class QuestionsService {
     return this.map(row);
   }
 
+  /** Если id занят — vibe-x → vibe-x-2, vibe-x-3… */
+  private async allocateFreeId(preferred: string): Promise<string> {
+    const base = preferred.slice(0, 72);
+    for (let n = 0; n < 1000; n++) {
+      const id = n === 0 ? base : `${base.slice(0, 80 - `-${n + 1}`.length)}-${n + 1}`;
+      const taken = await this.prisma.question.findUnique({
+        where: { id },
+        select: { id: true },
+      });
+      if (!taken) return id;
+    }
+    throw new ConflictException(
+      `Не удалось подобрать свободный id на основе «${preferred}». Измените id вручную.`,
+    );
+  }
+
   async create(dto: CreateQuestionDto): Promise<QuestionResponse> {
+    const id = await this.allocateFreeId(dto.id);
     try {
       const row = await this.prisma.question.create({
         data: {
-          id: dto.id,
+          id,
           category: dto.category,
           subcategory: dto.subcategory ?? null,
           framework: dto.framework ?? null,
@@ -78,7 +95,7 @@ export class QuestionsService {
     } catch (e) {
       if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') {
         throw new ConflictException(
-          `Вопрос с id «${dto.id}» уже есть. Сгенерируйте другой id или измените его вручную.`,
+          `Вопрос с id «${id}» уже есть. Сгенерируйте другой id или измените его вручную.`,
         );
       }
       throw e;

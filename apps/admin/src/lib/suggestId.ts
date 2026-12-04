@@ -50,19 +50,20 @@ export function slugifyPart(s: string, max = 32): string {
 }
 
 function shortSuffix(): string {
-  return Date.now().toString(36).slice(-4);
+  return `${Date.now().toString(36).slice(-5)}${Math.random().toString(36).slice(2, 4)}`;
 }
 
 /**
- * Базовый id из категории / подкатегории / заголовка.
- * Без суффикса уникальности — см. `ensureUniqueQuestionId`.
+ * Id из категории / подкатегории / заголовка + короткий уникальный хвост,
+ * чтобы русские заголовки и пустой title не сталкивались с `…-question`.
  */
 export function suggestQuestionId(category: string, subcategory: string, title: string): string {
   const sub = slugifyPart(subcategory || 'general', 20) || 'general';
-  const tail = slugifyPart(title, 28) || 'question';
+  const tail = slugifyPart(title, 24) || 'q';
   const prefix = slugifyPart(category, 8) || 'q';
-  const base = `${prefix}-${sub}-${tail}`.replace(/--+/g, '-').slice(0, 72);
-  return base.replace(/^-|-$/g, '') || `q-${shortSuffix()}`;
+  const base = `${prefix}-${sub}-${tail}`.replace(/--+/g, '-').slice(0, 64);
+  const withSuffix = `${base.replace(/^-|-$/g, '') || 'q'}-${shortSuffix()}`;
+  return withSuffix.slice(0, 80);
 }
 
 /** Если id занят — добавляет -2, -3… или короткий суффикс. */
