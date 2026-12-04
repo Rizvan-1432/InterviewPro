@@ -320,7 +320,7 @@ function EmptyFiltersMessage({
 
 function SortTabs({ value, onChange }: { value: SortMode; onChange: (m: SortMode) => void }) {
   const tabs: { id: SortMode; label: string }[] = [
-    { id: 'date', label: 'Дата' },
+    { id: 'date', label: 'По порядку' },
     { id: 'difficulty', label: 'Уровень' },
     { id: 'category', label: 'Категория' },
   ];

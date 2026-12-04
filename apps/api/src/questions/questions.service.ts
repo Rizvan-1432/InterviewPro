@@ -51,7 +51,7 @@ export class QuestionsService {
         framework: filters.framework,
         difficulty: filters.difficulty,
       },
-      orderBy: [{ category: 'asc' }, { id: 'asc' }],
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
     });
     return rows.map((r) => this.map(r));
   }

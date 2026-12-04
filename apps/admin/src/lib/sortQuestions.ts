@@ -9,10 +9,11 @@ export function sortQuestions(list: QuestionRow[], mode: SortMode): QuestionRow[
   const out = [...list];
   switch (mode) {
     case 'date':
+      // Порядок добавления: первый созданный — сверху (createdAt ASC).
       out.sort((a, b) => {
-        const da = Date.parse(a.updatedAt ?? a.createdAt ?? '') || 0;
-        const db = Date.parse(b.updatedAt ?? b.createdAt ?? '') || 0;
-        if (db !== da) return db - da;
+        const da = Date.parse(a.createdAt ?? '') || 0;
+        const db = Date.parse(b.createdAt ?? '') || 0;
+        if (da !== db) return da - db;
         return a.id.localeCompare(b.id);
       });
       break;
