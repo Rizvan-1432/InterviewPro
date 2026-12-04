@@ -1,14 +1,84 @@
-export function suggestQuestionId(category: string, subcategory: string, title: string): string {
-  const slug = (s: string) =>
-    s
-      .toLowerCase()
-      .replace(/[^a-z0-9а-яё]+/gi, '-')
-      .replace(/-+/g, '-')
-      .replace(/^-|-$/g, '')
-      .slice(0, 32);
+const RU_TO_LAT: Record<string, string> = {
+  а: 'a',
+  б: 'b',
+  в: 'v',
+  г: 'g',
+  д: 'd',
+  е: 'e',
+  ё: 'e',
+  ж: 'zh',
+  з: 'z',
+  и: 'i',
+  й: 'y',
+  к: 'k',
+  л: 'l',
+  м: 'm',
+  н: 'n',
+  о: 'o',
+  п: 'p',
+  р: 'r',
+  с: 's',
+  т: 't',
+  у: 'u',
+  ф: 'f',
+  х: 'h',
+  ц: 'ts',
+  ч: 'ch',
+  ш: 'sh',
+  щ: 'sch',
+  ъ: '',
+  ы: 'y',
+  ь: '',
+  э: 'e',
+  ю: 'yu',
+  я: 'ya',
+};
 
-  const sub = subcategory ? slug(subcategory) : 'general';
-  const tail = slug(title).slice(0, 24) || 'question';
-  const prefix = category.slice(0, 4) || 'q';
-  return `${prefix}-${sub}-${tail}`.replace(/--+/g, '-');
+/** Латиница + цифры + дефис — как требует API (`^[a-z0-9][a-z0-9-]{1,80}$`). */
+export function slugifyPart(s: string, max = 32): string {
+  const mapped = [...s.toLowerCase()]
+    .map((ch) => {
+      if (RU_TO_LAT[ch] !== undefined) return RU_TO_LAT[ch];
+      if (/[a-z0-9]/.test(ch)) return ch;
+      return '-';
+    })
+    .join('');
+  return mapped
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '')
+    .slice(0, max);
+}
+
+function shortSuffix(): string {
+  return Date.now().toString(36).slice(-4);
+}
+
+/**
+ * Базовый id из категории / подкатегории / заголовка.
+ * Без суффикса уникальности — см. `ensureUniqueQuestionId`.
+ */
+export function suggestQuestionId(category: string, subcategory: string, title: string): string {
+  const sub = slugifyPart(subcategory || 'general', 20) || 'general';
+  const tail = slugifyPart(title, 28) || 'question';
+  const prefix = slugifyPart(category, 8) || 'q';
+  const base = `${prefix}-${sub}-${tail}`.replace(/--+/g, '-').slice(0, 72);
+  return base.replace(/^-|-$/g, '') || `q-${shortSuffix()}`;
+}
+
+/** Если id занят — добавляет -2, -3… или короткий суффикс. */
+export function ensureUniqueQuestionId(candidate: string, existingIds: Iterable<string>): string {
+  const taken = new Set([...existingIds].map((id) => id.toLowerCase()));
+  let base = slugifyPart(candidate.replace(/_/g, '-'), 72) || `q-${shortSuffix()}`;
+  if (!/^[a-z0-9]/.test(base)) base = `q-${base}`;
+  base = base.slice(0, 72);
+
+  if (!taken.has(base.toLowerCase())) return base;
+
+  for (let n = 2; n < 1000; n++) {
+    const suffix = `-${n}`;
+    const next = `${base.slice(0, 80 - suffix.length)}${suffix}`;
+    if (!taken.has(next.toLowerCase())) return next;
+  }
+  const fallback = `${base.slice(0, 70)}-${shortSuffix()}`;
+  return fallback.slice(0, 80);
 }

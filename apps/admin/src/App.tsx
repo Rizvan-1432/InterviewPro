@@ -18,6 +18,7 @@ import { SetupBanner } from './components/SetupBanner';
 import { EditorSheet } from './components/EditorSheet';
 import { useToast } from './components/Toast';
 import { notifyQuestionsCatalogChanged } from './lib/questionsSync';
+import { ensureUniqueQuestionId, suggestQuestionId } from './lib/suggestId';
 
 const STORAGE_URL = 'interviewpro-admin-api-url';
 
@@ -101,11 +102,24 @@ export function App() {
     if (!form) return;
     setSaving(true);
     setError(null);
+    let id = form.id.trim();
+    if (isNew) {
+      const base =
+        id || suggestQuestionId(form.category, form.subcategory ?? '', form.title);
+      id = ensureUniqueQuestionId(
+        base,
+        items.map((q) => q.id),
+      );
+      if (id !== form.id) setForm({ ...form, id });
+    }
     const payload: QuestionRow = {
       ...form,
+      id,
       subcategory: form.subcategory?.trim() || undefined,
       framework: form.framework?.trim() || undefined,
       tags: form.tags.map((t) => t.trim()).filter(Boolean),
+      createdAt: undefined,
+      updatedAt: undefined,
     };
     try {
       if (isNew) await createQuestion(payload);
@@ -214,6 +228,7 @@ export function App() {
             form={form}
             isNew={isNew}
             saving={saving}
+            existingIds={items.map((q) => q.id)}
             onChange={setForm}
             onSave={() => void submitForm()}
             onCancel={() => setForm(null)}

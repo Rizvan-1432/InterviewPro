@@ -5,13 +5,14 @@ import type { StudyCategoryId } from '@ip/constants/categories';
 import { FRAMEWORK_LABELS, FRAMEWORK_SUBCATEGORY_ORDER } from '@ip/constants/frameworkSubcategories';
 import { CATEGORY_LABELS } from '@ip/types';
 import type { QuestionRow } from '../api';
-import { suggestQuestionId } from '../lib/suggestId';
+import { ensureUniqueQuestionId, suggestQuestionId } from '../lib/suggestId';
 import { FilterSelect } from './FilterSelect';
 
 type QuestionEditorProps = {
   form: QuestionRow;
   isNew: boolean;
   saving: boolean;
+  existingIds: string[];
   onChange: (next: QuestionRow) => void;
   onSave: () => void;
   onCancel: () => void;
@@ -19,7 +20,15 @@ type QuestionEditorProps = {
 
 const DIFFICULTIES = ['junior', 'middle', 'senior'] as const;
 
-export function QuestionEditor({ form, isNew, saving, onChange, onSave, onCancel }: QuestionEditorProps) {
+export function QuestionEditor({
+  form,
+  isNew,
+  saving,
+  existingIds,
+  onChange,
+  onSave,
+  onCancel,
+}: QuestionEditorProps) {
   const category = form.category as StudyCategoryId;
   const subs = useMemo(() => {
     if (!CATEGORY_ORDER.includes(category)) return [];
@@ -28,16 +37,20 @@ export function QuestionEditor({ form, isNew, saving, onChange, onSave, onCancel
 
   const showFramework = form.subcategory === 'frameworks';
 
+  const buildUniqueId = () => {
+    const base = suggestQuestionId(form.category, form.subcategory ?? '', form.title);
+    return ensureUniqueQuestionId(base, existingIds);
+  };
+
   const suggestId = () => {
     if (!isNew) return;
     onChange({
       ...form,
-      id: suggestQuestionId(form.category, form.subcategory ?? '', form.title),
+      id: buildUniqueId(),
     });
   };
 
   const validate = (): string | null => {
-    if (!form.id.trim()) return 'Укажите id';
     if (!form.title.trim()) return 'Укажите заголовок';
     if (!form.answer.trim()) return 'Укажите ответ';
     if (!CATEGORY_ORDER.includes(category)) return 'Неверная категория';
@@ -49,6 +62,9 @@ export function QuestionEditor({ form, isNew, saving, onChange, onSave, onCancel
     if (err) {
       alert(err);
       return;
+    }
+    if (isNew && !form.id.trim()) {
+      onChange({ ...form, id: buildUniqueId() });
     }
     onSave();
   };
