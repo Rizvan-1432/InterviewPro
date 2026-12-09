@@ -60,8 +60,9 @@ export default defineConfig({
         navigateFallbackDenylist: [/^\/admin(\/|$)/],
         globIgnores: ['admin/**', '**/admin/**'],
       },
+      // В dev SW/workbox часто падает без готового dist — PWA только для production build.
       devOptions: {
-        enabled: process.env.NODE_ENV !== 'production',
+        enabled: false,
       },
     }),
   ],

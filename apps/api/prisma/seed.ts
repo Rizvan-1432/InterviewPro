@@ -10,6 +10,14 @@ function forceSeedEnabled(): boolean {
 
 async function main() {
   const existing = await prisma.question.count();
+
+  if (QUESTIONS.length === 0) {
+    console.log(
+      `Статический каталог пуст (0 вопросов) — seed ничего не добавляет. Сейчас в БД: ${existing}. Добавляйте вопросы через админку.`,
+    );
+    return;
+  }
+
   if (existing > 0 && !forceSeedEnabled()) {
     console.log(
       `В БД уже ${existing} вопросов — seed пропущен (чтобы не возвращать удалённые и не затирать правки из админки). Для принудительного seed: FORCE_SEED=1`,

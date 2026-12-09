@@ -37,7 +37,7 @@
     "vercel:deploy:app": "vercel deploy --prod --scope lessonshtml5-4866s-projects"
   },
   "optionalDependencies": {
-    "@rollup/rollup-darwin-arm64": "^4.69.0"
+    "@rollup/rollup-darwin-arm64": "^4.70.1"
   },
   "dependencies": {
     "react": "^19.2.0",

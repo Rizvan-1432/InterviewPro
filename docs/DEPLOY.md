@@ -44,7 +44,7 @@ npm run dev:admin  # :5174
 
 В корне `.env` с `VITE_API_URL=http://localhost:3000` — приложение читает вопросы из API.
 
-Без `VITE_API_URL` работает **встроенный** каталог из `src/data/questions.ts` (офлайн-фолбэк).
+Без `VITE_API_URL` каталог пуст — нужен API с вопросами из БД.
 
 ## Админка
 
