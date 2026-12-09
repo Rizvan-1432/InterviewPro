@@ -25,6 +25,7 @@ export const DEFAULT_CARD_PROGRESS: CardProgress = {
 
 export type StudyModeId =
   | 'unlearned'
+  | 'learned'
   | 'random'
   | 'due'
   | 'favorites'

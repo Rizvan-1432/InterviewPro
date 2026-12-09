@@ -76,6 +76,10 @@ export function buildStudyDeck(
     return sortQuestionsByLearningPath(questions.filter((q) => !progressOf(progress, q.id)?.known));
   }
 
+  if (mode === 'learned') {
+    return sortQuestionsByLearningPath(questions.filter((q) => Boolean(progressOf(progress, q.id)?.known)));
+  }
+
   if (mode === 'random') {
     return shuffle(questions.filter((q) => !progressOf(progress, q.id)?.known));
   }

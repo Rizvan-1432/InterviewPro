@@ -3,6 +3,7 @@ import type { WeakTopic } from '../../utils/studyDeck';
 
 export type ModeCounts = {
   unlearned: number;
+  learned: number;
   due: number;
   favorites: number;
   weak: number;
@@ -32,6 +33,12 @@ const MODES: {
     title: 'Только невыученные',
     text: 'Колода по пути обучения: от простого к сложному.',
     countKey: 'unlearned',
+  },
+  {
+    id: 'learned',
+    title: 'Только выученные',
+    text: 'Повтор уже отмеченных «Знаю» — закрепить материал.',
+    countKey: 'learned',
   },
   {
     id: 'random',

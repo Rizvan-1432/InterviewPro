@@ -22,6 +22,7 @@ type StudyCardSessionProps = {
 
 const MODE_TITLE: Partial<Record<StudyModeId, string>> = {
   unlearned: 'Невыученные',
+  learned: 'Выученные',
   random: 'Случайные',
   due: 'Повтор',
   favorites: 'Избранное',

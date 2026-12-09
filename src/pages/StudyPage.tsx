@@ -50,10 +50,12 @@ export function StudyPage({
   const weakTopics = useMemo(() => computeWeakTopics(questions, progress, 3), [questions, progress]);
 
   const counts = useMemo(() => {
-    const unlearned = questions.filter((q) => !progress[q.id]?.known).length;
+    const learned = questions.filter((q) => Boolean(progress[q.id]?.known)).length;
+    const unlearned = questions.length - learned;
     const weakPool = buildStudyDeck(questions, progress, 'weak').length;
     return {
       unlearned,
+      learned,
       due: countDue(questions, progress),
       favorites: countFavorites(progress),
       weak: weakPool,
