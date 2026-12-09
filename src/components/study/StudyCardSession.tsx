@@ -1,0 +1,253 @@
+import { useCallback, useState } from 'react';
+import type { Question } from '../../types';
+import type { ReviewGrade, StudyModeId } from '../../types/progress';
+import { CATEGORY_LABELS, DIFFICULTY_LABELS } from '../../types';
+import { subcategoryLabel } from '../../constants/categorySubcategories';
+import { FRAMEWORK_LABELS } from '../../constants/frameworkSubcategories';
+import { useAnswerTimer } from '../../hooks/useAnswerTimer';
+import { formatIntervalHint } from '../../utils/spacedRepetition';
+import { AnswerContent } from '../AnswerContent';
+
+type StudyCardSessionProps = {
+  mode: StudyModeId;
+  deck: Question[];
+  favorites: Set<string>;
+  timerOn: boolean;
+  timerSeconds: number;
+  writeMode: boolean;
+  onRate: (id: string, grade: ReviewGrade) => void;
+  onToggleFavorite: (id: string) => void;
+  onExit: () => void;
+};
+
+const MODE_TITLE: Partial<Record<StudyModeId, string>> = {
+  unlearned: 'Невыученные',
+  random: 'Случайные',
+  due: 'Повтор',
+  favorites: 'Избранное',
+  weak: 'Слабые темы',
+  write: 'Свой ответ',
+};
+
+type CardBodyProps = {
+  item: Question;
+  writeMode: boolean;
+  timerOn: boolean;
+  timerSeconds: number;
+  isFavorite: boolean;
+  onToggleFavorite: () => void;
+  onRate: (grade: ReviewGrade) => void;
+  onSkip: () => void;
+};
+
+function CardBody({
+  item,
+  writeMode,
+  timerOn,
+  timerSeconds,
+  isFavorite,
+  onToggleFavorite,
+  onRate,
+  onSkip,
+}: CardBodyProps) {
+  const [reveal, setReveal] = useState(false);
+  const [draft, setDraft] = useState('');
+
+  const openAnswer = useCallback(() => setReveal(true), []);
+
+  const timer = useAnswerTimer({
+    enabled: timerOn && !reveal,
+    seconds: timerSeconds,
+    onExpire: openAnswer,
+  });
+
+  return (
+    <>
+      <div className="study-session__bar">
+        <span className="study-session__spacer" />
+        <span className="study-session__spacer" />
+        <button
+          type="button"
+          className={isFavorite ? 'study-fav study-fav--on' : 'study-fav'}
+          aria-label={isFavorite ? 'Убрать из избранного' : 'В избранное'}
+          onClick={onToggleFavorite}
+        >
+          ★
+        </button>
+      </div>
+
+      {timerOn ? (
+        <p className={timer.left <= 10 ? 'study-timer study-timer--low' : 'study-timer'} aria-live="polite">
+          {reveal ? 'Время вышло / ответ открыт' : `Осталось ${timer.left} с`}
+        </p>
+      ) : null}
+
+      <article className="study-card study-card--panel">
+        <div className="study-card__meta">
+          <span className="pill">{CATEGORY_LABELS[item.category]}</span>
+          {item.subcategory ? (
+            <span className="pill pill--accent">
+              {subcategoryLabel(item.category, item.subcategory) ?? item.subcategory}
+            </span>
+          ) : null}
+          {item.framework ? (
+            <span className="pill pill--accent">{FRAMEWORK_LABELS[item.framework]}</span>
+          ) : null}
+          <span className="pill pill--muted">{DIFFICULTY_LABELS[item.difficulty]}</span>
+        </div>
+        <h2 className="study-card__q">{item.title}</h2>
+
+        {writeMode && !reveal ? (
+          <label className="study-write">
+            <span className="study-write__label">Ваш ответ (можно диктовать вслух и кратко записать)</span>
+            <textarea
+              className="study-write__input"
+              rows={5}
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              placeholder="Ключевые тезисы ответа…"
+            />
+          </label>
+        ) : null}
+
+        {reveal ? (
+          <div className="study-card__a">
+            {writeMode && draft.trim() ? (
+              <div className="study-write-compare">
+                <p className="study-write-compare__label">Ваш черновик</p>
+                <p className="study-write-compare__text">{draft.trim()}</p>
+              </div>
+            ) : null}
+            <AnswerContent text={item.answer} />
+            <div className="tags">
+              {item.tags.map((tag) => (
+                <span key={tag} className="tag">
+                  {tag}
+                </span>
+              ))}
+            </div>
+          </div>
+        ) : !writeMode ? (
+          <p className="study-hint">
+            <span className="study-hint__icon" aria-hidden="true">
+              ◆
+            </span>
+            Сформулируйте ответ, затем откройте эталон.
+          </p>
+        ) : null}
+      </article>
+
+      <div className="study-actions study-actions--stack">
+        {!reveal ? (
+          <button type="button" className="btn btn--primary btn--shine" onClick={openAnswer}>
+            {writeMode ? 'Сверить с эталоном' : 'Показать ответ'}
+          </button>
+        ) : (
+          <>
+            <p className="study-rate-hint">Самооценка — от этого зависит следующий повтор</p>
+            <div className="study-rate-grid">
+              <button type="button" className="btn btn--ghost btn--ghost-inset" onClick={() => onRate('again')}>
+                Не знаю
+                <span className="study-rate-grid__hint">{formatIntervalHint(0)}</span>
+              </button>
+              <button type="button" className="btn btn--ghost btn--ghost-inset" onClick={() => onRate('hard')}>
+                Сложно
+                <span className="study-rate-grid__hint">+1 день</span>
+              </button>
+              <button type="button" className="btn btn--primary btn--shine" onClick={() => onRate('good')}>
+                Знаю
+                <span className="study-rate-grid__hint">+2+ дня</span>
+              </button>
+              <button type="button" className="btn btn--primary btn--shine" onClick={() => onRate('easy')}>
+                Легко
+                <span className="study-rate-grid__hint">+4+ дня</span>
+              </button>
+            </div>
+            <button type="button" className="btn btn--ghost btn--ghost-inset" onClick={onSkip}>
+              Пропустить без оценки
+            </button>
+          </>
+        )}
+      </div>
+    </>
+  );
+}
+
+export function StudyCardSession({
+  mode,
+  deck,
+  favorites,
+  timerOn,
+  timerSeconds,
+  writeMode,
+  onRate,
+  onToggleFavorite,
+  onExit,
+}: StudyCardSessionProps) {
+  const [index, setIndex] = useState(0);
+
+  const safeIndex = deck.length ? Math.min(index, deck.length - 1) : 0;
+  const item = deck[safeIndex];
+  const progressPct = deck.length ? Math.round(((safeIndex + 1) / deck.length) * 100) : 0;
+
+  function goNext() {
+    if (safeIndex >= deck.length - 1) {
+      onExit();
+      return;
+    }
+    setIndex((i) => i + 1);
+  }
+
+  function handleRate(grade: ReviewGrade) {
+    if (!item) return;
+    onRate(item.id, grade);
+    goNext();
+  }
+
+  if (!item) {
+    return (
+      <div className="empty-panel">
+        <p className="empty-panel__title">Колода пуста</p>
+        <button type="button" className="btn btn--ghost btn--ghost-inset" onClick={onExit}>
+          К режимам
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="study-session">
+      <div className="study-session__bar">
+        <button type="button" className="study-session__back" onClick={onExit}>
+          ← Режимы
+        </button>
+        <p className="study-session__meta">
+          {MODE_TITLE[mode] ?? 'Практика'} · {safeIndex + 1}/{deck.length}
+        </p>
+        <span className="study-session__spacer" />
+      </div>
+
+      <div
+        className="study-progress"
+        role="progressbar"
+        aria-valuenow={progressPct}
+        aria-valuemin={0}
+        aria-valuemax={100}
+      >
+        <span className="study-progress__fill" style={{ width: `${Math.max(progressPct, 4)}%` }} />
+      </div>
+
+      <CardBody
+        key={item.id}
+        item={item}
+        writeMode={writeMode}
+        timerOn={timerOn}
+        timerSeconds={timerSeconds}
+        isFavorite={favorites.has(item.id)}
+        onToggleFavorite={() => onToggleFavorite(item.id)}
+        onRate={handleRate}
+        onSkip={goNext}
+      />
+    </div>
+  );
+}

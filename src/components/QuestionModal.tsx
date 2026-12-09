@@ -9,8 +9,10 @@ import { AnswerContent } from './AnswerContent';
 type QuestionModalProps = {
   question: Question;
   isKnown: boolean;
+  isFavorite?: boolean;
   onClose: () => void;
   onToggleKnown: (id: string) => void;
+  onToggleFavorite?: (id: string) => void;
   position: { current: number; total: number };
   onPrevious: () => void;
   onNext: () => void;
@@ -21,8 +23,10 @@ type QuestionModalProps = {
 export function QuestionModal({
   question,
   isKnown,
+  isFavorite = false,
   onClose,
   onToggleKnown,
+  onToggleFavorite,
   position,
   onPrevious,
   onNext,
@@ -114,6 +118,16 @@ export function QuestionModal({
             >
               ← Назад
             </button>
+            {onToggleFavorite ? (
+              <button
+                type="button"
+                className={isFavorite ? 'fav fav--on modal__fav' : 'fav modal__fav'}
+                aria-label={isFavorite ? 'Убрать из избранного' : 'В избранное'}
+                onClick={() => onToggleFavorite(question.id)}
+              >
+                ★
+              </button>
+            ) : null}
             <button
               type="button"
               className={isKnown ? 'know know--on modal__know' : 'know modal__know'}

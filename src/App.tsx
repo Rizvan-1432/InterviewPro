@@ -3,7 +3,7 @@ import { BackNavigationProvider, useBackLayer } from './context/BackNavigationCo
 import { BottomNav, type AppTab } from './components/BottomNav';
 import { QuestionsGate } from './components/QuestionsGate';
 import { QuestionsProvider } from './context/QuestionsContext';
-import { useKnown } from './hooks/useKnown';
+import { useProgress } from './hooks/useProgress';
 import { useProfile } from './hooks/useProfile';
 import { CategoriesPage } from './pages/CategoriesPage';
 import { HomePage } from './pages/HomePage';
@@ -11,25 +11,66 @@ import { LearnedPage } from './pages/LearnedPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { StudyPage } from './pages/StudyPage';
 import { PwaUpdatePrompt } from './components/PwaUpdatePrompt';
+import type { StudyModeId } from './types/progress';
 
 function AppShell() {
   const [tab, setTab] = useState<AppTab>('home');
-  const { known, toggle, clear } = useKnown();
+  const [studyLaunchMode, setStudyLaunchMode] = useState<StudyModeId | null>(null);
+  const [studyLaunchId, setStudyLaunchId] = useState(0);
+  const { known, favorites, progress, toggleKnown, toggleFavorite, rate, clear } = useProgress();
   const { name, displayName, setName, commitName } = useProfile();
 
   const goHome = useCallback(() => setTab('home'), []);
   useBackLayer(tab !== 'home', goHome);
 
+  const goStudy = useCallback((mode?: StudyModeId) => {
+    setStudyLaunchMode(mode ?? null);
+    setStudyLaunchId((id) => id + 1);
+    setTab('study');
+  }, []);
+
+  const clearStudyLaunch = useCallback(() => setStudyLaunchMode(null), []);
+
   return (
       <div className="shell">
         <QuestionsGate>
           <div className="app">
-            {tab === 'home' ? <HomePage displayName={displayName} known={known} onGoTab={setTab} /> : null}
-            {tab === 'categories' ? (
-              <CategoriesPage known={known} onToggleKnown={toggle} />
+            {tab === 'home' ? (
+              <HomePage
+                displayName={displayName}
+                known={known}
+                progress={progress}
+                onGoTab={setTab}
+                onGoStudy={goStudy}
+              />
             ) : null}
-            {tab === 'study' ? <StudyPage known={known} onToggleKnown={toggle} /> : null}
-            {tab === 'learned' ? <LearnedPage known={known} onToggleKnown={toggle} /> : null}
+            {tab === 'categories' ? (
+              <CategoriesPage
+                known={known}
+                favorites={favorites}
+                onToggleKnown={toggleKnown}
+                onToggleFavorite={toggleFavorite}
+              />
+            ) : null}
+            {tab === 'study' ? (
+              <StudyPage
+                key={studyLaunchId}
+                progress={progress}
+                favorites={favorites}
+                onRate={rate}
+                onToggleFavorite={toggleFavorite}
+                initialMode={studyLaunchMode}
+                onInitialModeConsumed={clearStudyLaunch}
+              />
+            ) : null}
+            {tab === 'learned' ? (
+              <LearnedPage
+                known={known}
+                favorites={favorites}
+                onToggleKnown={toggleKnown}
+                onToggleFavorite={toggleFavorite}
+              />
+            ) : null}
             {tab === 'profile' ? (
               <ProfilePage
                 name={name}

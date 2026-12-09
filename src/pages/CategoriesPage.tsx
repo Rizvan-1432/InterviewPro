@@ -24,7 +24,9 @@ import { CATEGORY_LABELS, type CategoryId, type Question } from '../types';
 
 type CategoriesPageProps = {
   known: Set<string>;
+  favorites?: Set<string>;
   onToggleKnown: (id: string) => void;
+  onToggleFavorite?: (id: string) => void;
 };
 
 const GROUPS = ['start', 'core', 'advanced'] as const;
@@ -61,7 +63,12 @@ function buildSubCards(
   });
 }
 
-export function CategoriesPage({ known, onToggleKnown }: CategoriesPageProps) {
+export function CategoriesPage({
+  known,
+  favorites,
+  onToggleKnown,
+  onToggleFavorite,
+}: CategoriesPageProps) {
   const questions = useQuestions();
   const { dismissTop } = useBackNavigation();
   const [selected, setSelected] = useState<Exclude<CategoryId, 'all'> | null>(null);
@@ -268,7 +275,9 @@ export function CategoriesPage({ known, onToggleKnown }: CategoriesPageProps) {
           key={`${selected}-${selectedSub}-${frameworkSub ?? ''}`}
           items={categoryQuestions}
           known={known}
+          favorites={favorites}
           onToggleKnown={onToggleKnown}
+          onToggleFavorite={onToggleFavorite}
           emptyMessage="В этой подкатегории пока нет вопросов."
         />
       </Screen>

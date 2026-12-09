@@ -11,6 +11,8 @@ type QuestionListProps = {
   items: Question[];
   known: Set<string>;
   onToggleKnown: (id: string) => void;
+  favorites?: Set<string>;
+  onToggleFavorite?: (id: string) => void;
   emptyMessage?: string;
 };
 
@@ -18,6 +20,8 @@ export function QuestionList({
   items,
   known,
   onToggleKnown,
+  favorites,
+  onToggleFavorite,
   emptyMessage = 'Пока пусто.',
 }: QuestionListProps) {
   const [modalQuestionId, setModalQuestionId] = useState<string | null>(null);
@@ -102,6 +106,19 @@ export function QuestionList({
                 </button>
 
                 <footer className="card__foot">
+                  {onToggleFavorite && favorites ? (
+                    <button
+                      type="button"
+                      className={favorites.has(item.id) ? 'fav fav--on' : 'fav'}
+                      aria-label={favorites.has(item.id) ? 'Убрать из избранного' : 'В избранное'}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onToggleFavorite(item.id);
+                      }}
+                    >
+                      ★
+                    </button>
+                  ) : null}
                   <button
                     type="button"
                     className={isKnown ? 'know know--on' : 'know'}
@@ -123,8 +140,10 @@ export function QuestionList({
         <QuestionModal
           question={modalQuestion}
           isKnown={known.has(modalQuestion.id)}
+          isFavorite={favorites?.has(modalQuestion.id) ?? false}
           onClose={() => setModalQuestionId(null)}
           onToggleKnown={onToggleKnown}
+          onToggleFavorite={onToggleFavorite}
           position={{ current: modalIndex + 1, total: filtered.length }}
           onPrevious={goPrev}
           onNext={goNext}

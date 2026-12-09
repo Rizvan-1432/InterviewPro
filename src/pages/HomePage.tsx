@@ -5,30 +5,49 @@ import { CATEGORY_LABELS } from '../types';
 import type { AppTab } from '../components/BottomNav';
 import { AppLogo } from '../components/AppLogo';
 import { Screen } from '../components/Screen';
+import type { ProgressMap, StudyModeId } from '../types/progress';
+import { computeWeakTopics, countDue } from '../utils/studyDeck';
 
 type HomePageProps = {
   displayName: string;
   known: Set<string>;
+  progress: ProgressMap;
   onGoTab: (tab: AppTab) => void;
+  onGoStudy: (mode?: StudyModeId) => void;
 };
 
-function hintForProgress(percent: number, left: number): string {
-  if (left === 0) return 'Все вопросы в базе отмечены — время углубиться в практику.';
+function hintForProgress(percent: number, left: number, due: number): string {
+  if (due > 0) return `На сегодня ${due} карточек к повтору — лучше разобрать их в первую очередь.`;
+  if (left === 0) return 'Все вопросы в базе отмечены — время углубиться в практику и экзамены.';
   if (percent === 0) return 'Пара вопросов в день — и к собесу вы придёте увереннее.';
   if (percent < 35) return 'Отличное начало. Закрепите темы, где осталось больше всего.';
   if (percent < 70) return 'Вы на полпути. Чередуйте категории, чтобы не забывать материал.';
   return 'Сильный прогресс. Повторите слабые блоки перед реальным интервью.';
 }
 
-export function HomePage({ displayName, known, onGoTab }: HomePageProps) {
+export function HomePage({ displayName, known, progress, onGoTab, onGoStudy }: HomePageProps) {
   const questions = useQuestions();
   const total = questions.length;
   const learned = known.size;
   const percent = total ? Math.round((learned / total) * 100) : 0;
   const left = total - learned;
   const categoryCount = categoryIdsOrdered().length;
+  const dueCount = useMemo(() => countDue(questions, progress), [questions, progress]);
+  const weakTopics = useMemo(() => computeWeakTopics(questions, progress, 3), [questions, progress]);
 
   const focus = useMemo(() => {
+    if (weakTopics.length > 0) {
+      return weakTopics.map((c) => ({
+        id: c.id,
+        step: CATEGORY_ORDER.indexOf(c.id) + 1,
+        label: c.label,
+        short: CATEGORY_SHORT[c.id],
+        done: c.done,
+        total: c.total,
+        left: c.left,
+        catPercent: c.percent,
+      }));
+    }
     return categoryIdsOrdered()
       .map((id) => {
         const items = questions.filter((q) => q.category === id);
@@ -48,9 +67,9 @@ export function HomePage({ displayName, known, onGoTab }: HomePageProps) {
       .filter((c) => c.left > 0)
       .sort((a, b) => a.step - b.step)
       .slice(0, 3);
-  }, [known, questions]);
+  }, [known, questions, weakTopics]);
 
-  const hint = hintForProgress(percent, left);
+  const hint = hintForProgress(percent, left, dueCount);
 
   return (
     <Screen>
@@ -82,7 +101,9 @@ export function HomePage({ displayName, known, onGoTab }: HomePageProps) {
             <p className="home-panel__stat">
               Выучено <strong>{learned}</strong> из {total}
             </p>
-            <p className="home-panel__muted">Осталось {left} вопросов</p>
+            <p className="home-panel__muted">
+              Осталось {left} · к повтору {dueCount}
+            </p>
           </div>
         </div>
 
@@ -96,14 +117,14 @@ export function HomePage({ displayName, known, onGoTab }: HomePageProps) {
             <span className="home-metric__label">в памяти</span>
           </li>
           <li className="home-metric">
-            <span className="home-metric__value">{left}</span>
-            <span className="home-metric__label">впереди</span>
+            <span className="home-metric__value">{dueCount}</span>
+            <span className="home-metric__label">к повтору</span>
           </li>
         </ul>
 
         <div className="home-panel__actions">
-          <button type="button" className="btn btn--primary btn--shine" onClick={() => onGoTab('study')}>
-            Начать практику
+          <button type="button" className="btn btn--primary btn--shine" onClick={() => onGoStudy(dueCount > 0 ? 'due' : 'unlearned')}>
+            {dueCount > 0 ? 'К повтору' : 'Начать практику'}
           </button>
           <button type="button" className="btn btn--ghost btn--ghost-inset" onClick={() => onGoTab('categories')}>
             Категории
@@ -115,16 +136,16 @@ export function HomePage({ displayName, known, onGoTab }: HomePageProps) {
         <section className="home-focus" aria-labelledby="home-focus-title">
           <div className="home-focus__head">
             <h2 id="home-focus-title" className="section-title section-title--home">
-              Стоит повторить
+              Слабые темы
             </h2>
-            <button type="button" className="home-focus__link" onClick={() => onGoTab('categories')}>
-              Все темы
+            <button type="button" className="home-focus__link" onClick={() => onGoStudy('weak')}>
+              Тренировать
             </button>
           </div>
           <ul className="home-focus__list">
             {focus.map((c) => (
               <li key={c.id}>
-                <button type="button" className="home-focus-card" onClick={() => onGoTab('categories')}>
+                <button type="button" className="home-focus-card" onClick={() => onGoStudy('weak')}>
                   <span className="home-focus-card__step" aria-hidden="true">
                     {c.step}
                   </span>
@@ -154,9 +175,9 @@ export function HomePage({ displayName, known, onGoTab }: HomePageProps) {
       ) : (
         <section className="home-done">
           <p className="home-done__title">База пройдена</p>
-          <p className="home-done__text">Запустите практику ещё раз или добавьте свои вопросы в код.</p>
-          <button type="button" className="btn btn--ghost btn--ghost-inset" onClick={() => onGoTab('study')}>
-            В практику
+          <p className="home-done__text">Запустите экзамен или повтор по интервалам.</p>
+          <button type="button" className="btn btn--ghost btn--ghost-inset" onClick={() => onGoStudy('exam')}>
+            Мини-экзамен
           </button>
         </section>
       )}
