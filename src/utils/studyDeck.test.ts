@@ -33,6 +33,15 @@ describe('buildStudyDeck', () => {
     expect(deck.map((x) => x.id)).toEqual(['b', 'c']);
   });
 
+  it('exam uses only learned questions', () => {
+    const progress: ProgressMap = {
+      a: applyReviewGrade(undefined, 'good'),
+      b: applyReviewGrade(undefined, 'again'),
+    };
+    const deck = buildStudyDeck(questions, progress, 'exam', { examSize: 10 });
+    expect(deck.map((x) => x.id)).toEqual(['a']);
+  });
+
   it('due mode only includes cards ready for review', () => {
     const now = Date.now();
     const progress: ProgressMap = {

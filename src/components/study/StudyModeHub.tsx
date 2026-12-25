@@ -94,7 +94,7 @@ const MODES: {
   {
     id: 'exam',
     title: 'Мини-экзамен',
-    text: 'Фиксированный набор вопросов, оценка и разбор ошибок.',
+    text: 'Проверка только по выученным вопросам — как контроль перед собесом.',
   },
 ];
 
@@ -170,7 +170,8 @@ export function StudyModeHub({
       <section className="study-hub__exam" aria-label="Настройки экзамена">
         <h3 className="study-hub__exam-title">Мини-экзамен</h3>
         <p className="study-hub__exam-meta">
-          В пуле по фильтру: <strong>{examPool}</strong> вопр. · в сессии до {Math.min(examSize, examPool)}
+          Выучено в пуле: <strong>{examPool}</strong> вопр. · в сессии до {Math.min(examSize, examPool)}
+          {examPool === 0 ? ' — сначала отметьте вопросы как выученные в категориях или практике.' : ''}
         </p>
         <div className="study-hub__exam-grid">
           <label className="study-hub__field">

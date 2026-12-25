@@ -66,9 +66,9 @@ export function countExamPool(
   scope?: StudyDeckScope,
 ): number {
   const catalog = scope ? filterQuestionsByScope(questions, scope) : questions;
-  const unlearned = catalog.filter((q) => !progressOf(progress, q.id)?.known);
-  let pool = filterByExamDifficulty(unlearned, difficulty);
-  if (pool.length < 3) pool = unlearned;
+  const learned = catalog.filter((q) => Boolean(progressOf(progress, q.id)?.known));
+  let pool = filterByExamDifficulty(learned, difficulty);
+  if (pool.length < 3) pool = learned;
   return pool.length;
 }
 
@@ -169,14 +169,12 @@ export function buildStudyDeck(
 
   if (mode === 'exam') {
     const difficulty = options?.examDifficulty ?? 'all';
-    const unlearned = catalog.filter((q) => !progressOf(progress, q.id)?.known);
-    let pool = filterByExamDifficulty(unlearned, difficulty);
+    const learned = catalog.filter((q) => Boolean(progressOf(progress, q.id)?.known));
+    let pool = filterByExamDifficulty(learned, difficulty);
     if (pool.length < Math.min(examSize, 3)) {
-      pool = filterByExamDifficulty(unlearned, 'all');
+      pool = filterByExamDifficulty(learned, 'all');
     }
-    const fallback = unlearned.length ? unlearned : catalog;
-    const source = pool.length ? pool : fallback;
-    return shuffle(source).slice(0, Math.min(examSize, source.length));
+    return shuffle(pool).slice(0, Math.min(examSize, pool.length));
   }
 
   return sortQuestionsByLearningPath(catalog);
