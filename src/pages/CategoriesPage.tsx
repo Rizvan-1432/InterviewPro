@@ -21,6 +21,12 @@ import { Screen } from '../components/Screen';
 import { useQuestions } from '../hooks/useQuestionsCatalog';
 import { QuestionList } from '../components/QuestionList';
 import { sortQuestionsByLearningPath } from '../utils/questionOrder';
+import {
+  filterQuestions,
+  isQuestionFilterActive,
+  type DifficultyFilter,
+} from '../utils/filterQuestions';
+import { QuestionFilters } from '../components/QuestionFilters';
 import { CATEGORY_LABELS, type CategoryId, type Question } from '../types';
 
 type CategoriesPageProps = {
@@ -75,10 +81,41 @@ export function CategoriesPage({
   const [selected, setSelected] = useState<Exclude<CategoryId, 'all'> | null>(null);
   const [selectedSub, setSelectedSub] = useState<string | null>(null);
   const [frameworkSub, setFrameworkSub] = useState<FrameworkId | null>(null);
+  const [browseQuery, setBrowseQuery] = useState('');
+  const [browseDifficulty, setBrowseDifficulty] = useState<DifficultyFilter>('all');
+  const [browseOnlyUnlearned, setBrowseOnlyUnlearned] = useState(false);
+
+  const browseParams = useMemo(
+    () => ({
+      query: browseQuery,
+      difficulty: browseDifficulty,
+      onlyUnlearned: browseOnlyUnlearned,
+    }),
+    [browseDifficulty, browseOnlyUnlearned, browseQuery],
+  );
+  const browseActive = isQuestionFilterActive(browseParams);
+
+  const browseResults = useMemo(
+    () => filterQuestions(questions, browseParams, { known, searchScope: 'title-tags' }),
+    [browseParams, known, questions],
+  );
 
   const navDepth = frameworkSub ? 3 : selectedSub ? 2 : selected ? 1 : 0;
 
-  useScrollToTop([selected, selectedSub, frameworkSub]);
+  useScrollToTop([
+    selected,
+    selectedSub,
+    frameworkSub,
+    browseQuery,
+    browseDifficulty,
+    browseOnlyUnlearned,
+  ]);
+
+  const clearBrowse = useCallback(() => {
+    setBrowseQuery('');
+    setBrowseDifficulty('all');
+    setBrowseOnlyUnlearned(false);
+  }, []);
 
   const stepBack = useCallback(() => {
     if (frameworkSub) {
@@ -92,10 +129,14 @@ export function CategoriesPage({
     }
     if (selected) {
       setSelected(null);
+      return;
     }
-  }, [frameworkSub, selected, selectedSub]);
+    if (browseActive) {
+      clearBrowse();
+    }
+  }, [browseActive, clearBrowse, frameworkSub, selected, selectedSub]);
 
-  useBackLayer(navDepth > 0, stepBack);
+  useBackLayer(navDepth > 0 || browseActive, stepBack);
 
   const goBackUi = useCallback(() => {
     stepBack();
@@ -303,7 +344,36 @@ export function CategoriesPage({
         <span className="stat-strip__item">{questions.length} вопросов всего</span>
       </div>
 
-      {GROUPS.map((group) => {
+      <QuestionFilters
+        query={browseQuery}
+        difficulty={browseDifficulty}
+        onlyUnlearned={browseOnlyUnlearned}
+        onQueryChange={setBrowseQuery}
+        onDifficultyChange={setBrowseDifficulty}
+        onOnlyUnlearnedChange={setBrowseOnlyUnlearned}
+        matchCount={browseResults.length}
+        totalCount={questions.length}
+        searchPlaceholder="Поиск по всей базе: название и теги…"
+      />
+
+      {browseActive ? (
+        <QuestionList
+          showFilters={false}
+          items={browseResults}
+          known={known}
+          favorites={favorites}
+          onToggleKnown={onToggleKnown}
+          onToggleFavorite={onToggleFavorite}
+          emptyMessage={
+            questions.length === 0
+              ? 'Каталог пуст. Обновите его в профиле, когда API доступен.'
+              : 'Ничего не найдено. Сбросьте фильтры или измени запрос.'
+          }
+        />
+      ) : null}
+
+      {!browseActive
+        ? GROUPS.map((group) => {
         const groupCards = cards.filter((c) => c.group === group);
         if (groupCards.length === 0) return null;
         return (
@@ -339,7 +409,8 @@ export function CategoriesPage({
             </ul>
           </section>
         );
-      })}
+      })
+        : null}
     </Screen>
   );
 }

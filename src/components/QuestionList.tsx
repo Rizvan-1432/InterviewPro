@@ -14,6 +14,9 @@ type QuestionListProps = {
   favorites?: Set<string>;
   onToggleFavorite?: (id: string) => void;
   emptyMessage?: string;
+  /** Список уже отфильтрован снаружи (глобальный поиск в категориях). */
+  showFilters?: boolean;
+  searchScope?: 'full' | 'title-tags';
 };
 
 export function QuestionList({
@@ -23,15 +26,23 @@ export function QuestionList({
   favorites,
   onToggleFavorite,
   emptyMessage = 'Пока пусто.',
+  showFilters = true,
+  searchScope = 'full',
 }: QuestionListProps) {
   const [modalQuestionId, setModalQuestionId] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [difficulty, setDifficulty] = useState<DifficultyFilter>('all');
+  const [onlyUnlearned, setOnlyUnlearned] = useState(false);
 
-  const filtered = useMemo(
-    () => filterQuestions(items, query, difficulty),
-    [difficulty, items, query],
+  const filterParams = useMemo(
+    () => ({ query, difficulty, onlyUnlearned }),
+    [difficulty, onlyUnlearned, query],
   );
+
+  const filtered = useMemo(() => {
+    if (!showFilters) return items;
+    return filterQuestions(items, filterParams, { known, searchScope });
+  }, [filterParams, items, known, searchScope, showFilters]);
 
   const modalQuestion = useMemo(() => {
     if (!modalQuestionId) return null;
@@ -62,14 +73,18 @@ export function QuestionList({
 
   return (
     <>
-      <QuestionFilters
-        query={query}
-        difficulty={difficulty}
-        onQueryChange={setQuery}
-        onDifficultyChange={setDifficulty}
-        matchCount={filtered.length}
-        totalCount={items.length}
-      />
+      {showFilters ? (
+        <QuestionFilters
+          query={query}
+          difficulty={difficulty}
+          onlyUnlearned={onlyUnlearned}
+          onQueryChange={setQuery}
+          onDifficultyChange={setDifficulty}
+          onOnlyUnlearnedChange={setOnlyUnlearned}
+          matchCount={filtered.length}
+          totalCount={items.length}
+        />
+      ) : null}
 
       {filtered.length === 0 ? (
         <div className="empty-panel">
