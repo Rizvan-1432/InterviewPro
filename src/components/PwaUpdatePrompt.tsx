@@ -11,11 +11,9 @@ export function PwaUpdatePrompt() {
     onRegisteredSW(_swUrl: string, registration: ServiceWorkerRegistration | undefined) {
       if (!registration) return;
       const check = () => void registration.update().catch(() => undefined);
-      check();
-      document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') check();
-      });
-      window.setInterval(check, 60 * 60 * 1000);
+      // Один раз после регистрации; не при каждом открытии из ярлыка — иначе лишние проверки WebAPK на Android.
+      window.setTimeout(check, 10_000);
+      window.setInterval(check, 24 * 60 * 60 * 1000);
     },
   });
 

@@ -8,7 +8,7 @@ export function QuestionsGate({ children }: { children: ReactNode }) {
     return (
       <div className="empty-panel" style={{ margin: 24 }}>
         <p className="empty-panel__title">Загрузка вопросов…</p>
-        <p className="empty-panel__text">Если API недоступен, подставим встроенный каталог.</p>
+        <p className="empty-panel__text">Подключаемся к API с каталогом вопросов…</p>
       </div>
     );
   }

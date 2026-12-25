@@ -10,7 +10,8 @@ export default defineConfig({
       injectRegister: null,
       includeAssets: ['favicon.png', 'pwa-*.png'],
       manifest: {
-        id: '/',
+        /** Стабильный id — не менять без нужды, иначе Android снова спросит про иконку. */
+        id: 'interviewpro-trainer',
         name: 'InterviewPro — подготовка к IT-собеседованиям',
         short_name: 'InterviewPro',
         description: 'Тренажёр вопросов и ответов для IT-собеседований',
@@ -25,25 +26,25 @@ export default defineConfig({
         background_color: '#111412',
         icons: [
           {
-            src: 'pwa-192x192.png',
+            src: '/pwa-192x192.png',
             sizes: '192x192',
             type: 'image/png',
             purpose: 'any',
           },
           {
-            src: 'pwa-maskable-192x192.png',
+            src: '/pwa-maskable-192x192.png',
             sizes: '192x192',
             type: 'image/png',
             purpose: 'maskable',
           },
           {
-            src: 'pwa-512x512.png',
+            src: '/pwa-512x512.png',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'any',
           },
           {
-            src: 'pwa-maskable-512x512.png',
+            src: '/pwa-maskable-512x512.png',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'maskable',
@@ -52,8 +53,9 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
-        skipWaiting: true,
-        clientsClaim: true,
+        /** С prompt-режимом не активируем SW сами — иначе Chrome каждый раз пересобирает WebAPK и показывает «Проверьте новый значок». */
+        skipWaiting: false,
+        clientsClaim: false,
         cleanupOutdatedCaches: true,
         /** Без navigateFallback: иначе SW подменяет /admin на тренажёр */
         navigateFallback: undefined,
