@@ -161,7 +161,7 @@ export function buildStudyDeck(
     return shuffle(pool.length ? pool : catalog.filter((q) => !progressOf(progress, q.id)?.known));
   }
 
-  if (mode === 'write') {
+  if (mode === 'write' || mode === 'oral') {
     const pool = catalog.filter((q) => !progressOf(progress, q.id)?.known);
     const source = pool.length >= Math.min(examSize, 5) ? pool : catalog;
     return shuffle(source).slice(0, Math.min(examSize, source.length));

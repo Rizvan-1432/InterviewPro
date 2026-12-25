@@ -27,6 +27,8 @@ type StudyModeHubProps = {
   examWholeTimerOn: boolean;
   examWholeMinutes: number;
   examPool: number;
+  oralPrepSeconds: number;
+  onOralPrepSecondsChange: (value: number) => void;
   onTimerOnChange: (value: boolean) => void;
   onTimerSecondsChange: (value: number) => void;
   onWriteSizeChange: (value: number) => void;
@@ -85,6 +87,11 @@ const MODES: {
     text: 'Сначала свой ответ, потом сверка и самооценка.',
   },
   {
+    id: 'oral',
+    title: 'Устное интервью',
+    text: 'Таймер на ответ вслух без подсказок — как на собеседовании.',
+  },
+  {
     id: 'exam',
     title: 'Мини-экзамен',
     text: 'Фиксированный набор вопросов, оценка и разбор ошибок.',
@@ -102,6 +109,8 @@ export function StudyModeHub({
   examWholeTimerOn,
   examWholeMinutes,
   examPool,
+  oralPrepSeconds,
+  onOralPrepSecondsChange,
   onTimerOnChange,
   onTimerSecondsChange,
   onWriteSizeChange,
@@ -137,11 +146,23 @@ export function StudyModeHub({
           </label>
         ) : null}
         <label className="study-hub__field">
-          Write-режим, вопросов
+          Write / устное, вопросов
           <select value={writeSize} onChange={(e) => onWriteSizeChange(Number(e.target.value))}>
             <option value={5}>5</option>
             <option value={10}>10</option>
             <option value={15}>15</option>
+          </select>
+        </label>
+        <label className="study-hub__field">
+          Время на устный ответ
+          <select
+            value={oralPrepSeconds}
+            onChange={(e) => onOralPrepSecondsChange(Number(e.target.value))}
+          >
+            <option value={90}>1,5 мин</option>
+            <option value={120}>2 мин</option>
+            <option value={180}>3 мин</option>
+            <option value={240}>4 мин</option>
           </select>
         </label>
       </section>
@@ -215,9 +236,11 @@ export function StudyModeHub({
           const disabled =
             mode.id === 'exam'
               ? examPool === 0
-              : mode.countKey
-                ? count === 0
-                : counts.total === 0;
+              : mode.id === 'oral' || mode.id === 'write'
+                ? counts.unlearned === 0
+                : mode.countKey
+                  ? count === 0
+                  : counts.total === 0;
           return (
             <li key={mode.id}>
               <button
@@ -232,7 +255,11 @@ export function StudyModeHub({
                   <span className="study-mode-card__count">{count} карт.</span>
                 ) : (
                   <span className="study-mode-card__count">
-                    {mode.id === 'exam' ? `до ${Math.min(examSize, examPool)} вопр.` : `до ${writeSize} вопр.`}
+                    {mode.id === 'exam'
+                      ? `до ${Math.min(examSize, examPool)} вопр.`
+                      : mode.id === 'write' || mode.id === 'oral'
+                        ? `до ${writeSize} вопр.`
+                        : `до ${writeSize} вопр.`}
                   </span>
                 )}
               </button>

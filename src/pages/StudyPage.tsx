@@ -60,7 +60,12 @@ function createSession(
   progress: ProgressMap,
   opts: DeckBuildOptions,
 ): StudySession {
-  const examSize = mode === 'write' ? opts.writeSize : mode === 'exam' ? opts.examSize : opts.examSize;
+  const examSize =
+    mode === 'write' || mode === 'oral'
+      ? opts.writeSize
+      : mode === 'exam'
+        ? opts.examSize
+        : opts.examSize;
   return {
     mode,
     deck: buildStudyDeck(questions, progress, mode, {
@@ -105,6 +110,7 @@ export function StudyPage({
   const [examDifficulty, setExamDifficulty] = useState<ExamDifficultyFilter>('all');
   const [examWholeTimerOn, setExamWholeTimerOn] = useState(false);
   const [examWholeMinutes, setExamWholeMinutes] = useState(10);
+  const [oralPrepSeconds, setOralPrepSeconds] = useState(120);
   const [timerOn, setTimerOn] = useState(false);
   const [timerSeconds, setTimerSeconds] = useState(60);
   const deckOpts = useMemo(
@@ -271,6 +277,8 @@ export function StudyPage({
             examWholeTimerOn={examWholeTimerOn}
             examWholeMinutes={examWholeMinutes}
             examPool={examPool}
+            oralPrepSeconds={oralPrepSeconds}
+            onOralPrepSecondsChange={setOralPrepSeconds}
             onTimerOnChange={setTimerOn}
             onTimerSecondsChange={setTimerSeconds}
             onWriteSizeChange={setWriteSize}
@@ -309,6 +317,8 @@ export function StudyPage({
           timerOn={timerOn}
           timerSeconds={timerSeconds}
           writeMode={session.mode === 'write'}
+          oralMode={session.mode === 'oral'}
+          oralPrepSeconds={oralPrepSeconds}
           sessionTitle={session.sessionTitle}
           onRate={onRate}
           onToggleFavorite={onToggleFavorite}

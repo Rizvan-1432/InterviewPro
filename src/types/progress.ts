@@ -31,4 +31,5 @@ export type StudyModeId =
   | 'favorites'
   | 'weak'
   | 'write'
+  | 'oral'
   | 'exam';

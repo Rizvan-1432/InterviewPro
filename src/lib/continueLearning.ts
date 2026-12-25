@@ -56,6 +56,7 @@ const STUDY_MODE_LABELS: Record<StudyModeId, string> = {
   favorites: 'Избранное',
   weak: 'Слабые темы',
   write: 'Свой ответ',
+  oral: 'Устное интервью',
   exam: 'Мини-экзамен',
 };
 

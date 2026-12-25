@@ -2454,6 +2454,27 @@ select {
   padding: 0 8px;
 }
 
+.study-oral {
+  margin-top: 12px;
+  padding: 14px;
+  border-radius: var(--radius);
+  border: 1px dashed color-mix(in srgb, var(--accent-secondary) 40%, var(--border));
+  background: color-mix(in srgb, var(--accent-secondary) 6%, var(--surface));
+}
+
+.study-oral__title {
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.study-oral__text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
 .study-hub__exam {
   margin-bottom: 16px;
   padding: 14px;

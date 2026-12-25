@@ -16,6 +16,8 @@ type StudyCardSessionProps = {
   timerOn: boolean;
   timerSeconds: number;
   writeMode: boolean;
+  oralMode?: boolean;
+  oralPrepSeconds?: number;
   onRate: (id: string, grade: ReviewGrade) => void;
   onToggleFavorite: (id: string) => void;
   onExit: () => void;
@@ -33,13 +35,16 @@ const MODE_TITLE: Partial<Record<StudyModeId, string>> = {
   favorites: 'Избранное',
   weak: 'Слабые темы',
   write: 'Свой ответ',
+  oral: 'Устное интервью',
 };
 
 type CardBodyProps = {
   item: Question;
   writeMode: boolean;
+  oralMode: boolean;
   timerOn: boolean;
   timerSeconds: number;
+  oralPrepSeconds: number;
   isFavorite: boolean;
   onToggleFavorite: () => void;
   onRate: (grade: ReviewGrade) => void;
@@ -49,8 +54,10 @@ type CardBodyProps = {
 function CardBody({
   item,
   writeMode,
+  oralMode,
   timerOn,
   timerSeconds,
+  oralPrepSeconds,
   isFavorite,
   onToggleFavorite,
   onRate,
@@ -61,9 +68,12 @@ function CardBody({
 
   const openAnswer = useCallback(() => setReveal(true), []);
 
+  const prepTimerOn = oralMode ? true : timerOn;
+  const prepSeconds = oralMode ? oralPrepSeconds : timerSeconds;
+
   const timer = useAnswerTimer({
-    enabled: timerOn && !reveal,
-    seconds: timerSeconds,
+    enabled: prepTimerOn && !reveal,
+    seconds: prepSeconds,
     onExpire: openAnswer,
   });
 
@@ -82,9 +92,13 @@ function CardBody({
         </button>
       </div>
 
-      {timerOn ? (
+      {prepTimerOn ? (
         <p className={timer.left <= 10 ? 'study-timer study-timer--low' : 'study-timer'} aria-live="polite">
-          {reveal ? 'Время вышло / ответ открыт' : `Осталось ${timer.left} с`}
+          {reveal
+            ? 'Эталон открыт — оцените себя'
+            : oralMode
+              ? `Ответ вслух · осталось ${timer.left} с`
+              : `Осталось ${timer.left} с`}
         </p>
       ) : null}
 
@@ -133,20 +147,28 @@ function CardBody({
               ))}
             </div>
           </div>
-        ) : !writeMode ? (
+        ) : oralMode ? (
+          <div className="study-oral">
+            <p className="study-oral__title">Ответьте вслух, как на собеседовании</p>
+            <p className="study-oral__text">
+              Эталон скрыт, пока идёт таймер. Запись не ведётся — только практика формулировок и
+              самооценка.
+            </p>
+          </div>
+        ) : (
           <p className="study-hint">
             <span className="study-hint__icon" aria-hidden="true">
               ◆
             </span>
             Сформулируйте ответ, затем откройте эталон.
           </p>
-        ) : null}
+        )}
       </article>
 
       <div className="study-actions study-actions--stack">
         {!reveal ? (
           <button type="button" className="btn btn--primary btn--shine" onClick={openAnswer}>
-            {writeMode ? 'Сверить с эталоном' : 'Показать ответ'}
+            {oralMode ? 'Закончить ответ' : writeMode ? 'Сверить с эталоном' : 'Показать ответ'}
           </button>
         ) : (
           <>
@@ -186,6 +208,8 @@ export function StudyCardSession({
   timerOn,
   timerSeconds,
   writeMode,
+  oralMode = false,
+  oralPrepSeconds = 120,
   onRate,
   onToggleFavorite,
   onExit,
@@ -260,8 +284,10 @@ export function StudyCardSession({
         key={item.id}
         item={item}
         writeMode={writeMode}
+        oralMode={oralMode}
         timerOn={timerOn}
         timerSeconds={timerSeconds}
+        oralPrepSeconds={oralPrepSeconds}
         isFavorite={favorites.has(item.id)}
         onToggleFavorite={() => onToggleFavorite(item.id)}
         onRate={handleRate}
