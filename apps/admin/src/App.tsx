@@ -19,6 +19,7 @@ import { EditorSheet } from './components/EditorSheet';
 import { useToast } from './components/Toast';
 import { notifyQuestionsCatalogChanged } from './lib/questionsSync';
 import { ensureUniqueQuestionId, suggestQuestionId } from './lib/suggestId';
+import { CatalogImport } from './components/CatalogImport';
 
 const STORAGE_URL = 'interviewpro-admin-api-url';
 
@@ -163,6 +164,69 @@ export function App() {
     }
   };
 
+  const onCatalogImport = async (rows: QuestionRow[], mode: 'create' | 'upsert') => {
+    const existing = new Set(items.map((q) => q.id.toLowerCase()));
+    const toCreate = rows.filter((r) => !existing.has(r.id.toLowerCase()));
+    const toUpdate =
+      mode === 'upsert' ? rows.filter((r) => existing.has(r.id.toLowerCase())) : [];
+    const skipped = mode === 'create' ? rows.length - toCreate.length : 0;
+
+    const summary = [
+      `Импорт: ${rows.length} в записи`,
+      mode === 'upsert'
+        ? `создать ${toCreate.length}, обновить ${toUpdate.length}`
+        : `создать ${toCreate.length}, пропустить занятые id: ${skipped}`,
+    ].join(' · ');
+    if (!confirm(`${summary}\n\nПродолжить?`)) return;
+
+    setSaving(true);
+    setError(null);
+    let created = 0;
+    let updated = 0;
+    let failed = 0;
+    try {
+      for (const row of toCreate) {
+        const payload: QuestionRow = {
+          ...row,
+          subcategory: row.subcategory?.trim() || undefined,
+          framework: row.framework?.trim() || undefined,
+          tags: row.tags.map((t) => t.trim()).filter(Boolean),
+        };
+        try {
+          await createQuestion(payload);
+          created += 1;
+          existing.add(row.id.toLowerCase());
+        } catch {
+          failed += 1;
+        }
+      }
+      for (const row of toUpdate) {
+        const payload: QuestionRow = {
+          ...row,
+          subcategory: row.subcategory?.trim() || undefined,
+          framework: row.framework?.trim() || undefined,
+          tags: row.tags.map((t) => t.trim()).filter(Boolean),
+        };
+        try {
+          await updateQuestion(row.id, payload);
+          updated += 1;
+        } catch {
+          failed += 1;
+        }
+      }
+      await reload();
+      notifyQuestionsCatalogChanged();
+      showToast(`Импорт: +${created} создано, ${updated} обновлено`, failed ? 'info' : 'success');
+      if (failed) {
+        setError(`Не удалось применить ${failed} записей (см. консоль / ответ API).`);
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Ошибка импорта');
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const onBulkDelete = async (ids: string[]) => {
     if (ids.length === 0) return;
     const msg =
@@ -208,6 +272,11 @@ export function App() {
       />
 
       {apiOnline === false ? <SetupBanner /> : null}
+
+      <CatalogImport
+        disabled={loading || saving || apiOnline === false}
+        onImport={onCatalogImport}
+      />
 
       {error ? (
         <pre className="error-box" role="alert">

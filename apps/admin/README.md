@@ -10,6 +10,12 @@
 
 ```bash
 npm run sync:admin-catalog
+npm run export:starter-json   # JSON для импорта в админке и docs/catalog
 ```
+
+## Первое наполнение БД
+
+1. Пустая БД: `npm run db:setup` — seed подставит **12 вопросов Vibe Coder** из `src/data/starterCatalog/`, если `src/data/questions.ts` пуст.
+2. Уже есть данные в Postgres: в админке блок **«Импорт каталога»** → кнопка **Vibe Coder — стартовый набор** или файл `docs/catalog/vibe-coder-starter.json`.
 
 См. [docs/VERCEL_TEAM.md](../../docs/VERCEL_TEAM.md).
