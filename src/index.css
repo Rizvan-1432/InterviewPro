@@ -735,25 +735,39 @@ select {
 
 .home {
   position: relative;
-  overflow-x: clip;
+  overflow-x: visible;
 }
 
 .home__atmosphere {
   pointer-events: none;
   position: absolute;
-  top: -24px;
-  left: 0;
-  right: 0;
-  height: 200px;
-  background: radial-gradient(circle at 30% 20%, var(--accent-glow), transparent 55%);
+  top: -40px;
+  left: 50%;
+  width: 100vw;
+  margin-left: -50vw;
+  height: 220px;
+  background: radial-gradient(circle at 30% 20%, var(--accent-glow), transparent 58%);
   opacity: 0.45;
-  filter: blur(40px);
-  contain: paint;
+  filter: blur(48px);
 }
 
 .home-header {
   position: relative;
   margin-bottom: 22px;
+  padding: 8px 0 12px;
+}
+
+.home-header::before {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  top: -28px;
+  bottom: -6px;
+  left: 50%;
+  width: 100vw;
+  margin-left: -50vw;
+  z-index: -1;
+  background: radial-gradient(ellipse 85% 100% at 50% 0%, rgba(215, 255, 101, 0.09), transparent 70%);
 }
 
 .home-header__brand {
@@ -1615,20 +1629,22 @@ select {
 
 .screen {
   position: relative;
-  overflow-x: clip;
+  overflow-x: visible;
 }
 
 .screen__atmosphere {
   pointer-events: none;
   position: absolute;
-  top: -24px;
-  left: 0;
-  right: 0;
-  height: 180px;
-  background: radial-gradient(circle at 70% 10%, var(--accent-glow), transparent 58%);
-  opacity: 0.35;
-  filter: blur(42px);
-  contain: paint;
+  top: -48px;
+  left: 50%;
+  width: 100vw;
+  margin-left: -50vw;
+  height: 240px;
+  background:
+    radial-gradient(ellipse 90% 70% at 50% 0%, var(--accent-glow), transparent 62%),
+    radial-gradient(ellipse 50% 40% at 15% 30%, rgba(166, 201, 87, 0.12), transparent 55%);
+  opacity: 0.5;
+  filter: blur(44px);
 }
 
 .screen--subtle .screen__atmosphere {
