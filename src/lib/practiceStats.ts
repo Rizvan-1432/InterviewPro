@@ -108,12 +108,12 @@ function sumWeek(days: DayPracticeStats[]): WeekGradeTotals {
 function computeStreak(days: DayPracticeStats[], now = Date.now()): number {
   const active = new Set(days.filter((d) => d.reviews > 0).map((d) => d.date));
   let streak = 0;
-  let cursor = new Date(now);
+  const cursor = new Date(now);
   cursor.setHours(12, 0, 0, 0);
 
   const has = (dateStr: string) => active.has(dateStr);
 
-  let today = formatDay(cursor.getTime());
+  const today = formatDay(cursor.getTime());
   if (!has(today)) {
     cursor.setDate(cursor.getDate() - 1);
   }

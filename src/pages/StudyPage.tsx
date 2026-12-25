@@ -188,14 +188,25 @@ export function StudyPage({
       const resumedSize = EXAM_SIZE_OPTIONS.includes(initialResume.examSize as ExamSizeOption)
         ? (initialResume.examSize as ExamSizeOption)
         : 10;
-      setExamSize(resumedSize);
-      setTimerOn(initialResume.timerOn);
-      setTimerSeconds(initialResume.timerSeconds);
-      setSession({ mode: initialResume.mode, deck: resolved.deck });
-      setCardIndex(resolved.cardIndex);
-      setExamResults(resolved.examResults);
-      setSessionKey((k) => k + 1);
-      onInitialResumeConsumed?.();
+      const resumePayload = {
+        resumedSize,
+        timerOn: initialResume.timerOn,
+        timerSeconds: initialResume.timerSeconds,
+        mode: initialResume.mode,
+        deck: resolved.deck,
+        cardIndex: resolved.cardIndex,
+        examResults: resolved.examResults,
+      };
+      queueMicrotask(() => {
+        setExamSize(resumePayload.resumedSize);
+        setTimerOn(resumePayload.timerOn);
+        setTimerSeconds(resumePayload.timerSeconds);
+        setSession({ mode: resumePayload.mode, deck: resumePayload.deck });
+        setCardIndex(resumePayload.cardIndex);
+        setExamResults(resumePayload.examResults);
+        setSessionKey((k) => k + 1);
+        onInitialResumeConsumed?.();
+      });
       return;
     }
 
@@ -204,11 +215,13 @@ export function StudyPage({
       launchHandled.current = true;
       clearStudyContinue();
       const next = createSessionFromLaunch(initialLaunch, questions, progress, deckOpts);
-      setSession(next);
-      setCardIndex(0);
-      setExamResults([]);
-      setSessionKey((k) => k + 1);
-      onInitialLaunchConsumed?.();
+      queueMicrotask(() => {
+        setSession(next);
+        setCardIndex(0);
+        setExamResults([]);
+        setSessionKey((k) => k + 1);
+        onInitialLaunchConsumed?.();
+      });
     }
   }, [
     deckOpts,

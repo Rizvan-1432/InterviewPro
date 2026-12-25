@@ -92,9 +92,11 @@ export function CategoriesPage({
 }: CategoriesPageProps) {
   const questions = useQuestions();
   const { dismissTop } = useBackNavigation();
-  const [selected, setSelected] = useState<Exclude<CategoryId, 'all'> | null>(null);
-  const [selectedSub, setSelectedSub] = useState<string | null>(null);
-  const [frameworkSub, setFrameworkSub] = useState<FrameworkId | null>(null);
+  const [selected, setSelected] = useState<Exclude<CategoryId, 'all'> | null>(
+    () => initialPath?.category ?? null,
+  );
+  const [selectedSub, setSelectedSub] = useState<string | null>(() => initialPath?.subcategory ?? null);
+  const [frameworkSub, setFrameworkSub] = useState<FrameworkId | null>(() => initialPath?.framework ?? null);
   const [browseQuery, setBrowseQuery] = useState('');
   const [browseDifficulty, setBrowseDifficulty] = useState<DifficultyFilter>('all');
   const [browseOnlyUnlearned, setBrowseOnlyUnlearned] = useState(false);
@@ -115,11 +117,7 @@ export function CategoriesPage({
   );
 
   useEffect(() => {
-    if (!initialPath) return;
-    setSelected(initialPath.category);
-    setSelectedSub(initialPath.subcategory);
-    setFrameworkSub(initialPath.framework);
-    onInitialPathConsumed?.();
+    if (initialPath) onInitialPathConsumed?.();
   }, [initialPath, onInitialPathConsumed]);
 
   useEffect(() => {

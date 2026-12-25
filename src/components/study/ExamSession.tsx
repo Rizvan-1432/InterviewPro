@@ -189,12 +189,16 @@ export function ExamSession({
   useScrollToTop([index, finished]);
 
   useEffect(() => {
-    if (!wholeExamTimerOn || finished) return undefined;
-    if (wholeLeft <= 0) {
-      setTimeUp(true);
-      return undefined;
-    }
-    const id = window.setTimeout(() => setWholeLeft((v) => v - 1), 1000);
+    if (!wholeExamTimerOn || finished || wholeLeft <= 0) return undefined;
+    const id = window.setTimeout(() => {
+      setWholeLeft((v) => {
+        if (v <= 1) {
+          setTimeUp(true);
+          return 0;
+        }
+        return v - 1;
+      });
+    }, 1000);
     return () => window.clearTimeout(id);
   }, [finished, wholeExamTimerOn, wholeLeft]);
 

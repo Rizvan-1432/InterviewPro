@@ -28,21 +28,20 @@ type AuthContextValue = {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+function initialAuthLoading(): boolean {
+  if (!isAccountsApiAvailable()) return false;
+  return Boolean(loadAuthToken());
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(initialAuthLoading);
   const apiAvailable = isAccountsApiAvailable();
 
   useEffect(() => {
-    if (!apiAvailable) {
-      setLoading(false);
-      return;
-    }
+    if (!apiAvailable) return;
     const token = loadAuthToken();
-    if (!token) {
-      setLoading(false);
-      return;
-    }
+    if (!token) return;
     void fetchMe()
       .then((me) => setUser(me))
       .catch(() => {
