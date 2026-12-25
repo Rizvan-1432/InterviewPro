@@ -140,6 +140,7 @@ function AppShell() {
                 progress={progress}
                 favorites={favorites}
                 onRate={rate}
+                onToggleKnown={toggleKnown}
                 onToggleFavorite={toggleFavorite}
                 initialLaunch={studyLaunch}
                 initialResume={studyLaunchResume}

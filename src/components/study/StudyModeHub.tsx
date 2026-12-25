@@ -1,3 +1,9 @@
+import {
+  EXAM_SIZE_OPTIONS,
+  EXAM_WHOLE_MINUTES_OPTIONS,
+  type ExamDifficultyFilter,
+  type ExamSizeOption,
+} from '../../types/exam';
 import type { StudyModeId } from '../../types/progress';
 import type { WeakTopic } from '../../utils/studyDeck';
 
@@ -15,10 +21,19 @@ type StudyModeHubProps = {
   weakTopics: WeakTopic[];
   timerOn: boolean;
   timerSeconds: number;
-  examSize: number;
+  writeSize: number;
+  examSize: ExamSizeOption;
+  examDifficulty: ExamDifficultyFilter;
+  examWholeTimerOn: boolean;
+  examWholeMinutes: number;
+  examPool: number;
   onTimerOnChange: (value: boolean) => void;
   onTimerSecondsChange: (value: number) => void;
-  onExamSizeChange: (value: number) => void;
+  onWriteSizeChange: (value: number) => void;
+  onExamSizeChange: (value: ExamSizeOption) => void;
+  onExamDifficultyChange: (value: ExamDifficultyFilter) => void;
+  onExamWholeTimerOnChange: (value: boolean) => void;
+  onExamWholeMinutesChange: (value: number) => void;
   onStart: (mode: StudyModeId) => void;
 };
 
@@ -81,10 +96,19 @@ export function StudyModeHub({
   weakTopics,
   timerOn,
   timerSeconds,
+  writeSize,
   examSize,
+  examDifficulty,
+  examWholeTimerOn,
+  examWholeMinutes,
+  examPool,
   onTimerOnChange,
   onTimerSecondsChange,
+  onWriteSizeChange,
   onExamSizeChange,
+  onExamDifficultyChange,
+  onExamWholeTimerOnChange,
+  onExamWholeMinutesChange,
   onStart,
 }: StudyModeHubProps) {
   return (
@@ -113,13 +137,69 @@ export function StudyModeHub({
           </label>
         ) : null}
         <label className="study-hub__field">
-          Вопросы в экзамене / write
-          <select value={examSize} onChange={(e) => onExamSizeChange(Number(e.target.value))}>
+          Write-режим, вопросов
+          <select value={writeSize} onChange={(e) => onWriteSizeChange(Number(e.target.value))}>
             <option value={5}>5</option>
             <option value={10}>10</option>
             <option value={15}>15</option>
           </select>
         </label>
+      </section>
+
+      <section className="study-hub__exam" aria-label="Настройки экзамена">
+        <h3 className="study-hub__exam-title">Мини-экзамен</h3>
+        <p className="study-hub__exam-meta">
+          В пуле по фильтру: <strong>{examPool}</strong> вопр. · в сессии до {Math.min(examSize, examPool)}
+        </p>
+        <div className="study-hub__exam-grid">
+          <label className="study-hub__field">
+            Вопросов
+            <select
+              value={examSize}
+              onChange={(e) => onExamSizeChange(Number(e.target.value) as ExamSizeOption)}
+            >
+              {EXAM_SIZE_OPTIONS.map((n) => (
+                <option key={n} value={n}>
+                  {n}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="study-hub__field">
+            Сложность
+            <select
+              value={examDifficulty}
+              onChange={(e) => onExamDifficultyChange(e.target.value as ExamDifficultyFilter)}
+            >
+              <option value="all">Все уровни</option>
+              <option value="middle_plus">Middle+</option>
+              <option value="senior">Senior</option>
+            </select>
+          </label>
+        </div>
+        <label className="study-hub__check">
+          <input
+            type="checkbox"
+            checked={examWholeTimerOn}
+            onChange={(e) => onExamWholeTimerOnChange(e.target.checked)}
+          />
+          <span>Таймер на весь экзамен</span>
+        </label>
+        {examWholeTimerOn ? (
+          <label className="study-hub__field">
+            Минут на экзамен
+            <select
+              value={examWholeMinutes}
+              onChange={(e) => onExamWholeMinutesChange(Number(e.target.value))}
+            >
+              {EXAM_WHOLE_MINUTES_OPTIONS.map((n) => (
+                <option key={n} value={n}>
+                  {n}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : null}
       </section>
 
       {weakTopics.length > 0 ? (
@@ -132,7 +212,12 @@ export function StudyModeHub({
       <ul className="study-hub__list">
         {MODES.map((mode) => {
           const count = mode.countKey ? counts[mode.countKey] : undefined;
-          const disabled = mode.countKey ? count === 0 : counts.total === 0;
+          const disabled =
+            mode.id === 'exam'
+              ? examPool === 0
+              : mode.countKey
+                ? count === 0
+                : counts.total === 0;
           return (
             <li key={mode.id}>
               <button
@@ -146,7 +231,9 @@ export function StudyModeHub({
                 {typeof count === 'number' ? (
                   <span className="study-mode-card__count">{count} карт.</span>
                 ) : (
-                  <span className="study-mode-card__count">до {examSize} вопр.</span>
+                  <span className="study-mode-card__count">
+                    {mode.id === 'exam' ? `до ${Math.min(examSize, examPool)} вопр.` : `до ${writeSize} вопр.`}
+                  </span>
                 )}
               </button>
             </li>

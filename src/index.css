@@ -2454,6 +2454,44 @@ select {
   padding: 0 8px;
 }
 
+.study-hub__exam {
+  margin-bottom: 16px;
+  padding: 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.study-hub__exam-title {
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.study-hub__exam-meta {
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.study-hub__exam-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.exam-whistle {
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-secondary);
+}
+
+.exam-whistle--low {
+  color: #f87171;
+}
+
 .study-hub__weak-hint {
   margin: 0;
   font-size: 13px;
@@ -2677,13 +2715,36 @@ select {
   gap: 8px;
 }
 
+.exam-mistakes__hint {
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
 .exam-mistakes__item {
   display: grid;
-  gap: 4px;
+  grid-template-columns: auto 1fr auto;
+  gap: 8px 10px;
+  align-items: center;
+  width: 100%;
+  margin: 0;
   padding: 12px 14px;
   border-radius: 12px;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
   background: var(--card);
   border: 1px solid var(--border);
+  color: var(--text);
+}
+
+.exam-mistakes__item:hover {
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+}
+
+.exam-mistakes__chevron {
+  color: var(--muted-deep);
+  font-size: 18px;
 }
 
 .exam-mistakes__grade {

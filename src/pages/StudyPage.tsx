@@ -13,6 +13,11 @@ import { StudyModeHub } from '../components/study/StudyModeHub';
 import { PageHeader } from '../components/PageHeader';
 import { Screen } from '../components/Screen';
 import { useQuestions } from '../hooks/useQuestionsCatalog';
+import {
+  EXAM_SIZE_OPTIONS,
+  type ExamDifficultyFilter,
+  type ExamSizeOption,
+} from '../types/exam';
 import type { StudyLaunchConfig } from '../types/studyLaunch';
 import type { ProgressMap, ReviewGrade, StudyModeId } from '../types/progress';
 import type { Question } from '../types';
@@ -21,6 +26,7 @@ import {
   buildTopicPracticeDeck,
   computeWeakTopics,
   countDue,
+  countExamPool,
   countFavorites,
 } from '../utils/studyDeck';
 
@@ -34,6 +40,7 @@ type StudyPageProps = {
   progress: ProgressMap;
   favorites: Set<string>;
   onRate: (id: string, grade: ReviewGrade) => void;
+  onToggleKnown: (id: string) => void;
   onToggleFavorite: (id: string) => void;
   initialLaunch?: StudyLaunchConfig | null;
   onInitialLaunchConsumed?: () => void;
@@ -41,15 +48,25 @@ type StudyPageProps = {
   onInitialResumeConsumed?: () => void;
 };
 
+type DeckBuildOptions = {
+  writeSize: number;
+  examSize: ExamSizeOption;
+  examDifficulty: ExamDifficultyFilter;
+};
+
 function createSession(
   mode: StudyModeId,
   questions: Question[],
   progress: ProgressMap,
-  examSize: number,
+  opts: DeckBuildOptions,
 ): StudySession {
+  const examSize = mode === 'write' ? opts.writeSize : mode === 'exam' ? opts.examSize : opts.examSize;
   return {
     mode,
-    deck: buildStudyDeck(questions, progress, mode, { examSize }),
+    deck: buildStudyDeck(questions, progress, mode, {
+      examSize,
+      examDifficulty: mode === 'exam' ? opts.examDifficulty : undefined,
+    }),
   };
 }
 
@@ -57,7 +74,7 @@ function createSessionFromLaunch(
   launch: StudyLaunchConfig,
   questions: Question[],
   progress: ProgressMap,
-  examSize: number,
+  opts: DeckBuildOptions,
 ): StudySession {
   if (launch.kind === 'topic') {
     const deck = buildTopicPracticeDeck(questions, progress, launch.scope);
@@ -68,13 +85,14 @@ function createSessionFromLaunch(
       sessionTitle: launch.title,
     };
   }
-  return createSession(launch.mode, questions, progress, examSize);
+  return createSession(launch.mode, questions, progress, opts);
 }
 
 export function StudyPage({
   progress,
   favorites,
   onRate,
+  onToggleKnown,
   onToggleFavorite,
   initialLaunch = null,
   onInitialLaunchConsumed,
@@ -82,9 +100,24 @@ export function StudyPage({
   onInitialResumeConsumed,
 }: StudyPageProps) {
   const questions = useQuestions();
-  const [examSize, setExamSize] = useState(10);
+  const [writeSize, setWriteSize] = useState(10);
+  const [examSize, setExamSize] = useState<ExamSizeOption>(10);
+  const [examDifficulty, setExamDifficulty] = useState<ExamDifficultyFilter>('all');
+  const [examWholeTimerOn, setExamWholeTimerOn] = useState(false);
+  const [examWholeMinutes, setExamWholeMinutes] = useState(10);
   const [timerOn, setTimerOn] = useState(false);
   const [timerSeconds, setTimerSeconds] = useState(60);
+  const deckOpts = useMemo(
+    () => ({ writeSize, examSize, examDifficulty }),
+    [examDifficulty, examSize, writeSize],
+  );
+  const known = useMemo(() => {
+    const set = new Set<string>();
+    for (const [id, card] of Object.entries(progress)) {
+      if (card.known) set.add(id);
+    }
+    return set;
+  }, [progress]);
   const [session, setSession] = useState<StudySession | null>(null);
   const [sessionKey, setSessionKey] = useState(0);
   const [cardIndex, setCardIndex] = useState(0);
@@ -108,6 +141,11 @@ export function StudyPage({
       total: questions.length,
     };
   }, [questions, progress]);
+
+  const examPool = useMemo(
+    () => countExamPool(questions, progress, examDifficulty),
+    [examDifficulty, progress, questions],
+  );
 
   const persistStudyProgress = useCallback(
     (
@@ -141,7 +179,10 @@ export function StudyPage({
         return;
       }
       launchHandled.current = true;
-      setExamSize(initialResume.examSize);
+      const resumedSize = EXAM_SIZE_OPTIONS.includes(initialResume.examSize as ExamSizeOption)
+        ? (initialResume.examSize as ExamSizeOption)
+        : 10;
+      setExamSize(resumedSize);
       setTimerOn(initialResume.timerOn);
       setTimerSeconds(initialResume.timerSeconds);
       setSession({ mode: initialResume.mode, deck: resolved.deck });
@@ -156,7 +197,7 @@ export function StudyPage({
       if (initialLaunch.kind === 'topic' && questions.length === 0) return;
       launchHandled.current = true;
       clearStudyContinue();
-      const next = createSessionFromLaunch(initialLaunch, questions, progress, examSize);
+      const next = createSessionFromLaunch(initialLaunch, questions, progress, deckOpts);
       setSession(next);
       setCardIndex(0);
       setExamResults([]);
@@ -164,7 +205,7 @@ export function StudyPage({
       onInitialLaunchConsumed?.();
     }
   }, [
-    examSize,
+    deckOpts,
     initialLaunch,
     initialResume,
     onInitialLaunchConsumed,
@@ -175,7 +216,7 @@ export function StudyPage({
 
   function start(next: StudyModeId) {
     clearStudyContinue();
-    const nextSession = createSession(next, questions, progress, examSize);
+    const nextSession = createSession(next, questions, progress, deckOpts);
     setSession(nextSession);
     setCardIndex(0);
     setExamResults([]);
@@ -224,10 +265,19 @@ export function StudyPage({
             weakTopics={weakTopics}
             timerOn={timerOn}
             timerSeconds={timerSeconds}
+            writeSize={writeSize}
             examSize={examSize}
+            examDifficulty={examDifficulty}
+            examWholeTimerOn={examWholeTimerOn}
+            examWholeMinutes={examWholeMinutes}
+            examPool={examPool}
             onTimerOnChange={setTimerOn}
             onTimerSecondsChange={setTimerSeconds}
+            onWriteSizeChange={setWriteSize}
             onExamSizeChange={setExamSize}
+            onExamDifficultyChange={setExamDifficulty}
+            onExamWholeTimerOnChange={setExamWholeTimerOn}
+            onExamWholeMinutesChange={setExamWholeMinutes}
             onStart={start}
           />
         </>
@@ -235,8 +285,14 @@ export function StudyPage({
         <ExamSession
           key={sessionKey}
           deck={session.deck}
-          timerOn={timerOn}
+          timerOn={timerOn && !examWholeTimerOn}
           timerSeconds={timerSeconds}
+          wholeExamTimerOn={examWholeTimerOn}
+          wholeExamMinutes={examWholeMinutes}
+          known={known}
+          favorites={favorites}
+          onToggleKnown={onToggleKnown}
+          onToggleFavorite={onToggleFavorite}
           onRate={onRate}
           onExit={exit}
           initialIndex={cardIndex}

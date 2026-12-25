@@ -1,4 +1,5 @@
 import type { Question } from '../types';
+import type { ExamDifficultyFilter } from '../types/exam';
 import type { CardProgress, ProgressMap, StudyModeId } from '../types/progress';
 import type { StudyDeckScope } from '../types/studyLaunch';
 import { CATEGORY_LABELS, type CategoryId } from '../types';
@@ -43,6 +44,32 @@ function shuffle<T>(items: T[]): T[] {
 
 function progressOf(map: ProgressMap, id: string): CardProgress | undefined {
   return map[id];
+}
+
+export function filterByExamDifficulty(
+  items: Question[],
+  difficulty: ExamDifficultyFilter,
+): Question[] {
+  if (difficulty === 'middle_plus') {
+    return items.filter((q) => q.difficulty === 'middle' || q.difficulty === 'senior');
+  }
+  if (difficulty === 'senior') {
+    return items.filter((q) => q.difficulty === 'senior');
+  }
+  return items;
+}
+
+export function countExamPool(
+  questions: Question[],
+  progress: ProgressMap,
+  difficulty: ExamDifficultyFilter = 'all',
+  scope?: StudyDeckScope,
+): number {
+  const catalog = scope ? filterQuestionsByScope(questions, scope) : questions;
+  const unlearned = catalog.filter((q) => !progressOf(progress, q.id)?.known);
+  let pool = filterByExamDifficulty(unlearned, difficulty);
+  if (pool.length < 3) pool = unlearned;
+  return pool.length;
 }
 
 export type WeakTopic = {
@@ -95,7 +122,12 @@ export function buildStudyDeck(
   questions: Question[],
   progress: ProgressMap,
   mode: StudyModeId,
-  options?: { examSize?: number; now?: number; scope?: StudyDeckScope },
+  options?: {
+    examSize?: number;
+    examDifficulty?: ExamDifficultyFilter;
+    now?: number;
+    scope?: StudyDeckScope;
+  },
 ): Question[] {
   const now = options?.now ?? Date.now();
   const examSize = options?.examSize ?? 10;
@@ -129,9 +161,21 @@ export function buildStudyDeck(
     return shuffle(pool.length ? pool : catalog.filter((q) => !progressOf(progress, q.id)?.known));
   }
 
-  if (mode === 'write' || mode === 'exam') {
+  if (mode === 'write') {
     const pool = catalog.filter((q) => !progressOf(progress, q.id)?.known);
     const source = pool.length >= Math.min(examSize, 5) ? pool : catalog;
+    return shuffle(source).slice(0, Math.min(examSize, source.length));
+  }
+
+  if (mode === 'exam') {
+    const difficulty = options?.examDifficulty ?? 'all';
+    const unlearned = catalog.filter((q) => !progressOf(progress, q.id)?.known);
+    let pool = filterByExamDifficulty(unlearned, difficulty);
+    if (pool.length < Math.min(examSize, 3)) {
+      pool = filterByExamDifficulty(unlearned, 'all');
+    }
+    const fallback = unlearned.length ? unlearned : catalog;
+    const source = pool.length ? pool : fallback;
     return shuffle(source).slice(0, Math.min(examSize, source.length));
   }
 
