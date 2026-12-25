@@ -2,7 +2,9 @@ import type { Question } from '../types';
 import { CATEGORY_LABELS, type CategoryId } from '../types';
 import type { ProgressMap, ReviewGrade } from '../types/progress';
 
-const STATS_KEY = 'it-interview.practice-stats';
+export const PRACTICE_STATS_STORAGE_KEY = 'it-interview.practice-stats';
+
+const STATS_KEY = PRACTICE_STATS_STORAGE_KEY;
 
 export type DayPracticeStats = {
   date: string;
@@ -58,6 +60,9 @@ export function recordPracticeReview(grade: ReviewGrade, now = Date.now()) {
   row.reviews += 1;
   row[grade] += 1;
   saveStats(store);
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('interviewpro-practice-stats'));
+  }
 }
 
 export function clearPracticeStats() {
@@ -179,4 +184,7 @@ export function importPracticeStatsFromBackup(store: PracticeStatsStore | undefi
     return;
   }
   saveStats(store);
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('interviewpro-practice-stats'));
+  }
 }

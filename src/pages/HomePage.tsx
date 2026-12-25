@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { CATEGORY_ORDER, CATEGORY_SHORT, categoryIdsOrdered } from '../constants/categories';
 import { useQuestions } from '../hooks/useQuestionsCatalog';
 import { CATEGORY_LABELS } from '../types';
@@ -14,6 +14,7 @@ import type { ProgressMap, StudyModeId } from '../types/progress';
 import { DailyGoalCard } from '../components/DailyGoalCard';
 import { StudyStatsPanel } from '../components/StudyStatsPanel';
 import { computeDailyGoal } from '../lib/dailyGoal';
+import { PRACTICE_STATS_STORAGE_KEY } from '../lib/practiceStats';
 import { computeStudyStats } from '../lib/practiceStats';
 import { computeWeakTopics, countDue } from '../utils/studyDeck';
 
@@ -54,11 +55,30 @@ export function HomePage({
   const left = total - learned;
   const categoryCount = categoryIdsOrdered().length;
   const dueCount = useMemo(() => countDue(questions, progress), [questions, progress]);
+  const [statsTick, setStatsTick] = useState(0);
+  const dailyGoal = useMemo(() => computeDailyGoal(), [statsTick]);
   const studyStats = useMemo(
     () => computeStudyStats(questions, progress, dueCount),
-    [dueCount, progress, questions],
+    [dueCount, progress, questions, statsTick],
   );
-  const dailyGoal = useMemo(() => computeDailyGoal(), []);
+
+  useEffect(() => {
+    const bump = () => setStatsTick((t) => t + 1);
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === PRACTICE_STATS_STORAGE_KEY || e.key === 'it-interview.daily-goal') bump();
+    };
+    const onVis = () => {
+      if (document.visibilityState === 'visible') bump();
+    };
+    window.addEventListener('interviewpro-practice-stats', bump);
+    window.addEventListener('storage', onStorage);
+    document.addEventListener('visibilitychange', onVis);
+    return () => {
+      window.removeEventListener('interviewpro-practice-stats', bump);
+      window.removeEventListener('storage', onStorage);
+      document.removeEventListener('visibilitychange', onVis);
+    };
+  }, []);
   const weakTopics = useMemo(() => computeWeakTopics(questions, progress, 3), [questions, progress]);
 
   const focus = useMemo(() => {

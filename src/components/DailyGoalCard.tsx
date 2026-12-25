@@ -7,7 +7,8 @@ type DailyGoalCardProps = {
 };
 
 export function DailyGoalCard({ goal, onGoStudy }: DailyGoalCardProps) {
-  const { target, today, met, remaining, progressPct } = goal;
+  const { target, today, todayTowardGoal, met, remaining, progressPct } = goal;
+  const extraToday = Math.max(0, today - target);
 
   return (
     <section
@@ -19,14 +20,14 @@ export function DailyGoalCard({ goal, onGoStudy }: DailyGoalCardProps) {
           Цель на сегодня
         </h2>
         <span className="daily-goal__count">
-          {today}/{target}
+          {todayTowardGoal}/{target}
         </span>
       </div>
       <div
         className="daily-goal__track"
         role="progressbar"
         aria-label="Прогресс дневной цели"
-        aria-valuenow={today}
+        aria-valuenow={todayTowardGoal}
         aria-valuemin={0}
         aria-valuemax={target}
       >
@@ -34,7 +35,16 @@ export function DailyGoalCard({ goal, onGoStudy }: DailyGoalCardProps) {
       </div>
       {met ? (
         <p className="daily-goal__text daily-goal__text--done">
-          Выполнено — отличная дисциплина. Можно закрепить повтором или экзаменом.
+          Цель выполнена
+          {extraToday > 0 ? (
+            <>
+              {' '}
+              — сегодня <strong>{today}</strong> оценок (+{extraToday} сверх цели).
+            </>
+          ) : (
+            ' — отличная дисциплина.'
+          )}{' '}
+          Можно закрепить повтором или экзаменом.
         </p>
       ) : (
         <p className="daily-goal__text">

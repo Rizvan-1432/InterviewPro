@@ -9,7 +9,10 @@ export const DEFAULT_DAILY_GOAL: DailyGoalOption = 3;
 
 export type DailyGoalSnapshot = {
   target: DailyGoalOption;
+  /** Всего оценок в практике за сегодня (может быть больше цели). */
   today: number;
+  /** Для полоски и подписи X/Y — не больше цели. */
+  todayTowardGoal: number;
   met: boolean;
   remaining: number;
   progressPct: number;
@@ -37,10 +40,13 @@ export function saveDailyGoalTarget(target: DailyGoalOption) {
 export function computeDailyGoal(now = Date.now()): DailyGoalSnapshot {
   const target = loadDailyGoalTarget();
   const today = getTodayReviewCount(now);
+  const todayTowardGoal = Math.min(today, target);
   const met = today >= target;
-  const remaining = Math.max(0, target - today);
-  const progressPct = target ? Math.min(100, Math.round((today / target) * 100)) : 100;
-  return { target, today, met, remaining, progressPct };
+  const remaining = Math.max(0, target - todayTowardGoal);
+  const progressPct = target
+    ? Math.min(100, Math.round((todayTowardGoal / target) * 100))
+    : 100;
+  return { target, today, todayTowardGoal, met, remaining, progressPct };
 }
 
 export function exportDailyGoalForBackup(): DailyGoalOption {

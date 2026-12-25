@@ -25,7 +25,9 @@ export function DailyGoalSettings({ onChange }: DailyGoalSettingsProps) {
         Дневная цель
       </h2>
       <p className="daily-goal-settings__hint">
-        Сколько карточек с оценкой хотите разбирать в день. Считаются только ответы в режимах практики.
+        Минимум оценок в практике за день (Не знаю / Сложно / Знаю / Легко). Счётчик может быть больше цели — в
+        блоке на главной показывается 3/3, а всего за день — отдельно. На другом устройстве цифры совпадут после
+        входа в аккаунт и синхронизации.
       </p>
       <ul className="daily-goal-settings__options" role="list">
         {DAILY_GOAL_OPTIONS.map((n) => (
