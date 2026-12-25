@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useScrollToTop } from '../../lib/scrollAppToTop';
 import type { Question } from '../../types';
 import type { ReviewGrade, StudyModeId } from '../../types/progress';
@@ -19,6 +19,9 @@ type StudyCardSessionProps = {
   onRate: (id: string, grade: ReviewGrade) => void;
   onToggleFavorite: (id: string) => void;
   onExit: () => void;
+  initialIndex?: number;
+  onCardIndexChange?: (index: number) => void;
+  onSessionComplete?: () => void;
 };
 
 const MODE_TITLE: Partial<Record<StudyModeId, string>> = {
@@ -185,8 +188,13 @@ export function StudyCardSession({
   onRate,
   onToggleFavorite,
   onExit,
+  initialIndex = 0,
+  onCardIndexChange,
+  onSessionComplete,
 }: StudyCardSessionProps) {
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(() =>
+    deck.length ? Math.min(Math.max(0, initialIndex), deck.length - 1) : 0,
+  );
 
   const safeIndex = deck.length ? Math.min(index, deck.length - 1) : 0;
   const item = deck[safeIndex];
@@ -194,8 +202,13 @@ export function StudyCardSession({
 
   useScrollToTop([safeIndex]);
 
+  useEffect(() => {
+    onCardIndexChange?.(safeIndex);
+  }, [onCardIndexChange, safeIndex]);
+
   function goNext() {
     if (safeIndex >= deck.length - 1) {
+      onSessionComplete?.();
       onExit();
       return;
     }

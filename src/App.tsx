@@ -1,5 +1,12 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  clearAllContinueLearning,
+  type CategoryContinueSnapshot,
+  pickHomeContinue,
+  type StudyContinueSnapshot,
+} from './lib/continueLearning';
 import { scrollAppToTop } from './lib/scrollAppToTop';
+import { useQuestions } from './hooks/useQuestionsCatalog';
 import { BackNavigationProvider, useBackLayer } from './context/BackNavigationContext';
 import { BottomNav, type AppTab } from './components/BottomNav';
 import { QuestionsGate } from './components/QuestionsGate';
@@ -17,7 +24,14 @@ import type { StudyModeId } from './types/progress';
 function AppShell() {
   const [tab, setTab] = useState<AppTab>('home');
   const [studyLaunchMode, setStudyLaunchMode] = useState<StudyModeId | null>(null);
+  const [studyLaunchResume, setStudyLaunchResume] = useState<StudyContinueSnapshot | null>(null);
   const [studyLaunchId, setStudyLaunchId] = useState(0);
+  const [categoryLaunchPath, setCategoryLaunchPath] = useState<CategoryContinueSnapshot | null>(
+    null,
+  );
+  const [categoryLaunchId, setCategoryLaunchId] = useState(0);
+  const questions = useQuestions();
+  const homeContinue = useMemo(() => pickHomeContinue(questions), [questions]);
   const { known, favorites, progress, toggleKnown, toggleFavorite, rate, clear } = useProgress();
   const { name, displayName, setName, commitName } = useProfile();
 
@@ -25,12 +39,34 @@ function AppShell() {
   useBackLayer(tab !== 'home', goHome);
 
   const goStudy = useCallback((mode?: StudyModeId) => {
+    setStudyLaunchResume(null);
     setStudyLaunchMode(mode ?? null);
     setStudyLaunchId((id) => id + 1);
     setTab('study');
   }, []);
 
-  const clearStudyLaunch = useCallback(() => setStudyLaunchMode(null), []);
+  const goContinueStudy = useCallback((snapshot: StudyContinueSnapshot) => {
+    setStudyLaunchMode(null);
+    setStudyLaunchResume(snapshot);
+    setStudyLaunchId((id) => id + 1);
+    setTab('study');
+  }, []);
+
+  const goContinueCategory = useCallback((snapshot: CategoryContinueSnapshot) => {
+    setCategoryLaunchPath(snapshot);
+    setCategoryLaunchId((id) => id + 1);
+    setTab('categories');
+  }, []);
+
+  const clearStudyLaunch = useCallback(() => {
+    setStudyLaunchMode(null);
+    setStudyLaunchResume(null);
+  }, []);
+
+  const handleClearProgress = useCallback(() => {
+    clear();
+    clearAllContinueLearning();
+  }, [clear]);
 
   useEffect(() => {
     scrollAppToTop();
@@ -49,16 +85,22 @@ function AppShell() {
                 displayName={displayName}
                 known={known}
                 progress={progress}
+                continueLearning={homeContinue}
+                onContinueStudy={goContinueStudy}
+                onContinueCategory={goContinueCategory}
                 onGoTab={onTabChange}
                 onGoStudy={goStudy}
               />
             ) : null}
             {tab === 'categories' ? (
               <CategoriesPage
+                key={categoryLaunchId}
                 known={known}
                 favorites={favorites}
                 onToggleKnown={toggleKnown}
                 onToggleFavorite={toggleFavorite}
+                initialPath={categoryLaunchPath}
+                onInitialPathConsumed={() => setCategoryLaunchPath(null)}
               />
             ) : null}
             {tab === 'study' ? (
@@ -69,7 +111,9 @@ function AppShell() {
                 onRate={rate}
                 onToggleFavorite={toggleFavorite}
                 initialMode={studyLaunchMode}
+                initialResume={studyLaunchResume}
                 onInitialModeConsumed={clearStudyLaunch}
+                onInitialResumeConsumed={clearStudyLaunch}
               />
             ) : null}
             {tab === 'learned' ? (
@@ -87,7 +131,7 @@ function AppShell() {
                 onNameChange={setName}
                 onNameCommit={commitName}
                 known={known}
-                onClear={clear}
+                onClear={handleClearProgress}
               />
             ) : null}
           </div>

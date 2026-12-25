@@ -1,5 +1,12 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useScrollToTop } from '../lib/scrollAppToTop';
+import {
+  clearStudyContinue,
+  resolveStudyResume,
+  saveStudyContinue,
+  type StudyContinueSnapshot,
+  type StudyExamResultSnapshot,
+} from '../lib/continueLearning';
 import { ExamSession } from '../components/study/ExamSession';
 import { StudyCardSession } from '../components/study/StudyCardSession';
 import { StudyModeHub } from '../components/study/StudyModeHub';
@@ -22,6 +29,8 @@ type StudyPageProps = {
   onToggleFavorite: (id: string) => void;
   initialMode?: StudyModeId | null;
   onInitialModeConsumed?: () => void;
+  initialResume?: StudyContinueSnapshot | null;
+  onInitialResumeConsumed?: () => void;
 };
 
 function createSession(mode: StudyModeId, questions: Question[], progress: ProgressMap, examSize: number) {
@@ -38,15 +47,18 @@ export function StudyPage({
   onToggleFavorite,
   initialMode = null,
   onInitialModeConsumed,
+  initialResume = null,
+  onInitialResumeConsumed,
 }: StudyPageProps) {
   const questions = useQuestions();
   const [examSize, setExamSize] = useState(10);
   const [timerOn, setTimerOn] = useState(false);
   const [timerSeconds, setTimerSeconds] = useState(60);
-  const [session, setSession] = useState<{ mode: StudyModeId; deck: Question[] } | null>(() =>
-    initialMode ? createSession(initialMode, questions, progress, 10) : null,
-  );
+  const [session, setSession] = useState<{ mode: StudyModeId; deck: Question[] } | null>(null);
   const [sessionKey, setSessionKey] = useState(0);
+  const [cardIndex, setCardIndex] = useState(0);
+  const [examResults, setExamResults] = useState<StudyExamResultSnapshot[]>([]);
+  const launchHandled = useRef(false);
 
   const weakTopics = useMemo(() => computeWeakTopics(questions, progress, 3), [questions, progress]);
 
@@ -66,19 +78,103 @@ export function StudyPage({
     };
   }, [questions, progress]);
 
+  const persistStudyProgress = useCallback(
+    (
+      active: { mode: StudyModeId; deck: Question[] },
+      index: number,
+      results: StudyExamResultSnapshot[] = [],
+    ) => {
+      saveStudyContinue({
+        mode: active.mode,
+        questionIds: active.deck.map((q) => q.id),
+        cardIndex: index,
+        examSize,
+        timerOn,
+        timerSeconds,
+        examResults: active.mode === 'exam' ? results : undefined,
+      });
+    },
+    [examSize, timerOn, timerSeconds],
+  );
+
   useEffect(() => {
-    if (!initialMode) return;
-    onInitialModeConsumed?.();
-  }, [initialMode, onInitialModeConsumed]);
+    if (launchHandled.current) return;
+    if (!initialResume && !initialMode) return;
+
+    if (initialResume) {
+      const resolved = resolveStudyResume(initialResume, questions);
+      if (!resolved) {
+        if (questions.length === 0) return;
+        launchHandled.current = true;
+        onInitialResumeConsumed?.();
+        return;
+      }
+      launchHandled.current = true;
+      setExamSize(initialResume.examSize);
+      setTimerOn(initialResume.timerOn);
+      setTimerSeconds(initialResume.timerSeconds);
+      setSession({ mode: initialResume.mode, deck: resolved.deck });
+      setCardIndex(resolved.cardIndex);
+      setExamResults(resolved.examResults);
+      setSessionKey((k) => k + 1);
+      onInitialResumeConsumed?.();
+      return;
+    }
+
+    if (initialMode) {
+      launchHandled.current = true;
+      clearStudyContinue();
+      const next = createSession(initialMode, questions, progress, examSize);
+      setSession(next);
+      setCardIndex(0);
+      setExamResults([]);
+      setSessionKey((k) => k + 1);
+      onInitialModeConsumed?.();
+    }
+  }, [
+    examSize,
+    initialMode,
+    initialResume,
+    onInitialModeConsumed,
+    onInitialResumeConsumed,
+    progress,
+    questions,
+  ]);
 
   function start(next: StudyModeId) {
-    setSession(createSession(next, questions, progress, examSize));
+    clearStudyContinue();
+    const nextSession = createSession(next, questions, progress, examSize);
+    setSession(nextSession);
+    setCardIndex(0);
+    setExamResults([]);
     setSessionKey((k) => k + 1);
+    persistStudyProgress(nextSession, 0, []);
   }
 
   function exit() {
     setSession(null);
   }
+
+  const handleSessionComplete = useCallback(() => {
+    clearStudyContinue();
+  }, []);
+
+  const handleCardIndexChange = useCallback(
+    (index: number) => {
+      setCardIndex(index);
+      if (session) persistStudyProgress(session, index);
+    },
+    [persistStudyProgress, session],
+  );
+
+  const handleExamProgress = useCallback(
+    (index: number, results: StudyExamResultSnapshot[]) => {
+      setCardIndex(index);
+      setExamResults(results);
+      if (session) persistStudyProgress(session, index, results);
+    },
+    [persistStudyProgress, session],
+  );
 
   const mode = session?.mode ?? null;
 
@@ -111,6 +207,10 @@ export function StudyPage({
           timerSeconds={timerSeconds}
           onRate={onRate}
           onExit={exit}
+          initialIndex={cardIndex}
+          initialResults={examResults}
+          onCardIndexChange={handleExamProgress}
+          onSessionComplete={handleSessionComplete}
         />
       ) : (
         <StudyCardSession
@@ -124,6 +224,9 @@ export function StudyPage({
           onRate={onRate}
           onToggleFavorite={onToggleFavorite}
           onExit={exit}
+          initialIndex={cardIndex}
+          onCardIndexChange={handleCardIndexChange}
+          onSessionComplete={handleSessionComplete}
         />
       )}
     </Screen>

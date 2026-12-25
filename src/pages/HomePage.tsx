@@ -5,6 +5,11 @@ import { CATEGORY_LABELS } from '../types';
 import type { AppTab } from '../components/BottomNav';
 import { AppLogo } from '../components/AppLogo';
 import { Screen } from '../components/Screen';
+import type {
+  CategoryContinueSnapshot,
+  HomeContinue,
+  StudyContinueSnapshot,
+} from '../lib/continueLearning';
 import type { ProgressMap, StudyModeId } from '../types/progress';
 import { computeWeakTopics, countDue } from '../utils/studyDeck';
 
@@ -12,6 +17,9 @@ type HomePageProps = {
   displayName: string;
   known: Set<string>;
   progress: ProgressMap;
+  continueLearning: HomeContinue | null;
+  onContinueStudy: (snapshot: StudyContinueSnapshot) => void;
+  onContinueCategory: (snapshot: CategoryContinueSnapshot) => void;
   onGoTab: (tab: AppTab) => void;
   onGoStudy: (mode?: StudyModeId) => void;
 };
@@ -25,7 +33,16 @@ function hintForProgress(percent: number, left: number, due: number): string {
   return 'Сильный прогресс. Повторите слабые блоки перед реальным интервью.';
 }
 
-export function HomePage({ displayName, known, progress, onGoTab, onGoStudy }: HomePageProps) {
+export function HomePage({
+  displayName,
+  known,
+  progress,
+  continueLearning,
+  onContinueStudy,
+  onContinueCategory,
+  onGoTab,
+  onGoStudy,
+}: HomePageProps) {
   const questions = useQuestions();
   const total = questions.length;
   const learned = known.size;
@@ -85,6 +102,27 @@ export function HomePage({ displayName, known, progress, onGoTab, onGoStudy }: H
         </h1>
         <p className="home-header__lede">{hint}</p>
       </header>
+
+      {continueLearning ? (
+        <section className="home-continue" aria-labelledby="home-continue-title">
+          <h2 id="home-continue-title" className="sr-only">
+            Продолжить обучение
+          </h2>
+          <button
+            type="button"
+            className="home-continue__btn"
+            onClick={() =>
+              continueLearning.kind === 'study'
+                ? onContinueStudy(continueLearning.snapshot)
+                : onContinueCategory(continueLearning.snapshot)
+            }
+          >
+            <span className="home-continue__kicker">Продолжить</span>
+            <span className="home-continue__title">{continueLearning.title}</span>
+            <span className="home-continue__meta">{continueLearning.subtitle}</span>
+          </button>
+        </section>
+      ) : null}
 
       <section className="home-panel" aria-labelledby="home-progress-title">
         <h2 id="home-progress-title" className="sr-only">

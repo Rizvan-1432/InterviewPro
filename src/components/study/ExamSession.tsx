@@ -1,5 +1,6 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useScrollToTop } from '../../lib/scrollAppToTop';
+import type { StudyExamResultSnapshot } from '../../lib/continueLearning';
 import type { Question } from '../../types';
 import type { ReviewGrade } from '../../types/progress';
 import { CATEGORY_LABELS, DIFFICULTY_LABELS } from '../../types';
@@ -19,6 +20,10 @@ type ExamSessionProps = {
   timerSeconds: number;
   onRate: (id: string, grade: ReviewGrade) => void;
   onExit: () => void;
+  initialIndex?: number;
+  initialResults?: StudyExamResultSnapshot[];
+  onCardIndexChange?: (index: number, results: StudyExamResultSnapshot[]) => void;
+  onSessionComplete?: () => void;
 };
 
 function isPass(grade: ReviewGrade): boolean {
@@ -109,13 +114,34 @@ function ExamCard({ item, index, total, timerOn, timerSeconds, onExit, onSubmit 
   );
 }
 
-export function ExamSession({ deck, timerOn, timerSeconds, onRate, onExit }: ExamSessionProps) {
-  const [index, setIndex] = useState(0);
-  const [results, setResults] = useState<ExamResult[]>([]);
+export function ExamSession({
+  deck,
+  timerOn,
+  timerSeconds,
+  onRate,
+  onExit,
+  initialIndex = 0,
+  initialResults = [],
+  onCardIndexChange,
+  onSessionComplete,
+}: ExamSessionProps) {
+  const [index, setIndex] = useState(() =>
+    deck.length ? Math.min(Math.max(0, initialIndex), deck.length - 1) : 0,
+  );
+  const [results, setResults] = useState<ExamResult[]>(() => [...initialResults]);
   const finished = results.length >= deck.length && deck.length > 0;
   const item = deck[index];
 
   useScrollToTop([index, finished]);
+
+  useEffect(() => {
+    if (finished) return;
+    onCardIndexChange?.(index, results);
+  }, [finished, index, onCardIndexChange, results]);
+
+  useEffect(() => {
+    if (finished) onSessionComplete?.();
+  }, [finished, onSessionComplete]);
 
   const score = useMemo(() => {
     if (!results.length) return 0;

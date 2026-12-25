@@ -1,4 +1,8 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  type CategoryContinueSnapshot,
+  saveCategoryContinue,
+} from '../lib/continueLearning';
 import { useScrollToTop } from '../lib/scrollAppToTop';
 import { useBackLayer, useBackNavigation } from '../context/BackNavigationContext';
 import {
@@ -34,6 +38,8 @@ type CategoriesPageProps = {
   favorites?: Set<string>;
   onToggleKnown: (id: string) => void;
   onToggleFavorite?: (id: string) => void;
+  initialPath?: CategoryContinueSnapshot | null;
+  onInitialPathConsumed?: () => void;
 };
 
 const GROUPS = ['start', 'core', 'advanced'] as const;
@@ -75,6 +81,8 @@ export function CategoriesPage({
   favorites,
   onToggleKnown,
   onToggleFavorite,
+  initialPath = null,
+  onInitialPathConsumed,
 }: CategoriesPageProps) {
   const questions = useQuestions();
   const { dismissTop } = useBackNavigation();
@@ -99,6 +107,23 @@ export function CategoriesPage({
     () => filterQuestions(questions, browseParams, { known, searchScope: 'title-tags' }),
     [browseParams, known, questions],
   );
+
+  useEffect(() => {
+    if (!initialPath) return;
+    setSelected(initialPath.category);
+    setSelectedSub(initialPath.subcategory);
+    setFrameworkSub(initialPath.framework);
+    onInitialPathConsumed?.();
+  }, [initialPath, onInitialPathConsumed]);
+
+  useEffect(() => {
+    if (!selected) return;
+    saveCategoryContinue({
+      category: selected,
+      subcategory: selectedSub,
+      framework: frameworkSub,
+    });
+  }, [frameworkSub, selected, selectedSub]);
 
   const navDepth = frameworkSub ? 3 : selectedSub ? 2 : selected ? 1 : 0;
 
