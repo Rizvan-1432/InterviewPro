@@ -127,6 +127,14 @@ export function useProgress() {
 
   const clear = useCallback(() => setProgress({}), []);
 
+  const replaceProgress = useCallback((map: ProgressMap) => {
+    const next: ProgressMap = {};
+    for (const [id, value] of Object.entries(map)) {
+      next[id] = normalizeCard(value);
+    }
+    setProgress(next);
+  }, []);
+
   const getCard = useCallback(
     (id: string): CardProgress => progress[id] ?? { ...DEFAULT_CARD_PROGRESS },
     [progress],
@@ -140,6 +148,7 @@ export function useProgress() {
     toggleFavorite,
     rate,
     clear,
+    replaceProgress,
     getCard,
   };
 }

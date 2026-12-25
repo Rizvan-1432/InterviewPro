@@ -1,4 +1,13 @@
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useRef, useState } from 'react';
+import {
+  buildProgressBackup,
+  countProgressEntries,
+  downloadProgressBackup,
+  mergeWouldReplace,
+  parseProgressBackup,
+} from '../lib/progressBackup';
+import type { ProgressBackupV1 } from '../lib/progressBackup';
+import type { ProgressMap } from '../types/progress';
 import { activateWaitingServiceWorker, checkForAppUpdate } from '../lib/pwaUpdate';
 import { PageHeader } from '../components/PageHeader';
 import { Screen } from '../components/Screen';
@@ -10,10 +19,12 @@ import { CATEGORY_LABELS } from '../types';
 type ProfilePageProps = {
   name: string;
   displayName: string;
+  progress: ProgressMap;
   onNameChange: (name: string) => void;
   onNameCommit: () => void;
   known: Set<string>;
   onClear: () => void;
+  onRestoreBackup: (backup: ProgressBackupV1) => void;
 };
 
 function initialsFromName(name: string): string {
@@ -30,9 +41,14 @@ export function ProfilePage({
   onNameChange,
   onNameCommit,
   known,
+  progress,
   onClear,
+  onRestoreBackup,
 }: ProfilePageProps) {
   const [updateMsg, setUpdateMsg] = useState<string | null>(null);
+  const [backupMsg, setBackupMsg] = useState<string | null>(null);
+  const importInputRef = useRef<HTMLInputElement>(null);
+  const importInputId = useId();
 
   const onCheckAppUpdate = async () => {
     setUpdateMsg('Проверяем…');
@@ -59,6 +75,56 @@ export function ProfilePage({
   const total = questions.length;
   const learned = known.size;
   const percent = total ? Math.round((learned / total) * 100) : 0;
+
+  const progressEntries = countProgressEntries(progress);
+
+  const onExportBackup = () => {
+    setBackupMsg(null);
+    const backup = buildProgressBackup(progress, name);
+    downloadProgressBackup(backup);
+    setBackupMsg(
+      `Файл сохранён: ${progressEntries} записей прогресса, имя и «продолжить», если было.`,
+    );
+  };
+
+  const onPickImportFile = () => {
+    setBackupMsg(null);
+    importInputRef.current?.click();
+  };
+
+  const onImportFile = async (file: File | undefined) => {
+    if (!file) return;
+    setBackupMsg('Читаем файл…');
+    try {
+      const text = await file.text();
+      const parsed = parseProgressBackup(text);
+      if (!parsed.ok) {
+        setBackupMsg(parsed.error);
+        return;
+      }
+      const entries = countProgressEntries(parsed.data.progress);
+      if (entries === 0) {
+        setBackupMsg('В файле нет данных прогресса.');
+        return;
+      }
+      const replace = mergeWouldReplace(progress);
+      const ok = window.confirm(
+        replace
+          ? `Заменить текущий прогресс (${progressEntries} записей) на резервную копию (${entries} записей)?`
+          : `Восстановить прогресс из файла (${entries} записей)?`,
+      );
+      if (!ok) {
+        setBackupMsg('Импорт отменён.');
+        return;
+      }
+      onRestoreBackup(parsed.data);
+      setBackupMsg(`Готово: восстановлено ${entries} записей.`);
+    } catch {
+      setBackupMsg('Не удалось прочитать файл.');
+    } finally {
+      if (importInputRef.current) importInputRef.current.value = '';
+    }
+  };
 
   const byCategory = useMemo(() => {
     return categoryIdsOrdered().map((cat) => {
@@ -138,6 +204,33 @@ export function ProfilePage({
             </li>
           ))}
         </ul>
+      </section>
+
+      <section className="panel panel--soft profile-backup" aria-labelledby="profile-backup-title">
+        <h2 id="profile-backup-title" className="section-title">
+          Резервная копия
+        </h2>
+        <p className="profile-backup__hint">
+          Сохраните прогресс, имя и точку «Продолжить» в JSON-файл — при смене телефона или переустановке PWA
+          можно восстановить данные.
+        </p>
+        <div className="profile-backup__actions">
+          <button type="button" className="btn btn--ghost btn--ghost-inset" onClick={onExportBackup}>
+            Скачать JSON
+          </button>
+          <button type="button" className="btn btn--ghost btn--ghost-inset" onClick={onPickImportFile}>
+            Восстановить из файла
+          </button>
+        </div>
+        <input
+          ref={importInputRef}
+          id={importInputId}
+          type="file"
+          accept="application/json,.json"
+          className="sr-only"
+          onChange={(e) => void onImportFile(e.target.files?.[0])}
+        />
+        {backupMsg ? <p className="profile-backup__status" role="status">{backupMsg}</p> : null}
       </section>
 
       <section className="panel panel--soft profile-pwa-update" aria-label="Обновление приложения">

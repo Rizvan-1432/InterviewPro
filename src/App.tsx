@@ -5,6 +5,7 @@ import {
   pickHomeContinue,
   type StudyContinueSnapshot,
 } from './lib/continueLearning';
+import { applyProgressBackupSideEffects, type ProgressBackupV1 } from './lib/progressBackup';
 import { scrollAppToTop } from './lib/scrollAppToTop';
 import { useQuestions } from './hooks/useQuestionsCatalog';
 import { BackNavigationProvider, useBackLayer } from './context/BackNavigationContext';
@@ -30,9 +31,14 @@ function AppShell() {
     null,
   );
   const [categoryLaunchId, setCategoryLaunchId] = useState(0);
+  const [continueTick, setContinueTick] = useState(0);
   const questions = useQuestions();
-  const homeContinue = useMemo(() => pickHomeContinue(questions), [questions]);
-  const { known, favorites, progress, toggleKnown, toggleFavorite, rate, clear } = useProgress();
+  const homeContinue = useMemo(
+    () => pickHomeContinue(questions),
+    [questions, continueTick],
+  );
+  const { known, favorites, progress, toggleKnown, toggleFavorite, rate, clear, replaceProgress } =
+    useProgress();
   const { name, displayName, setName, commitName } = useProfile();
 
   const goHome = useCallback(() => setTab('home'), []);
@@ -66,7 +72,21 @@ function AppShell() {
   const handleClearProgress = useCallback(() => {
     clear();
     clearAllContinueLearning();
+    setContinueTick((t) => t + 1);
   }, [clear]);
+
+  const handleRestoreBackup = useCallback(
+    (backup: ProgressBackupV1) => {
+      replaceProgress(backup.progress);
+      if (backup.profile?.name) {
+        setName(backup.profile.name);
+        commitName();
+      }
+      applyProgressBackupSideEffects(backup);
+      setContinueTick((t) => t + 1);
+    },
+    [commitName, replaceProgress, setName],
+  );
 
   useEffect(() => {
     scrollAppToTop();
@@ -128,10 +148,12 @@ function AppShell() {
               <ProfilePage
                 name={name}
                 displayName={displayName}
+                progress={progress}
                 onNameChange={setName}
                 onNameCommit={commitName}
                 known={known}
                 onClear={handleClearProgress}
+                onRestoreBackup={handleRestoreBackup}
               />
             ) : null}
           </div>

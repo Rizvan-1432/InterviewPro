@@ -1182,6 +1182,25 @@ select {
   border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
 }
 
+.profile-backup__hint {
+  margin: 0 0 14px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.profile-backup__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.profile-backup__status {
+  margin: 12px 0 0;
+  font-size: 14px;
+  color: var(--muted-deep);
+}
+
 .profile-catalog {
   margin-top: 20px;
 }

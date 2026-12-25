@@ -118,6 +118,22 @@ export function clearAllContinueLearning() {
   localStorage.removeItem(STUDY_KEY);
 }
 
+export function importContinueSnapshots(snap?: {
+  category?: CategoryContinueSnapshot | null;
+  study?: StudyContinueSnapshot | null;
+}) {
+  if (snap?.category) {
+    localStorage.setItem(CATEGORY_KEY, JSON.stringify(snap.category));
+  } else {
+    localStorage.removeItem(CATEGORY_KEY);
+  }
+  if (snap?.study) {
+    localStorage.setItem(STUDY_KEY, JSON.stringify(snap.study));
+  } else {
+    localStorage.removeItem(STUDY_KEY);
+  }
+}
+
 export function isCategoryContinueValid(snapshot: CategoryContinueSnapshot): boolean {
   if (!categoryIdsOrdered().includes(snapshot.category)) return false;
   if (snapshot.framework && snapshot.subcategory !== 'frameworks') return false;
