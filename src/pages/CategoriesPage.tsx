@@ -31,6 +31,10 @@ import {
   type DifficultyFilter,
 } from '../utils/filterQuestions';
 import { QuestionFilters } from '../components/QuestionFilters';
+import { TopicPracticeCta } from '../components/TopicPracticeCta';
+import type { StudyDeckScope } from '../types/studyLaunch';
+import { filterQuestionsByScope } from '../utils/studyDeck';
+import { buildScopeFromCategory, formatTopicPracticeTitle, topicPracticeSubtitle } from '../utils/studyTopic';
 import { CATEGORY_LABELS, type CategoryId, type Question } from '../types';
 
 type CategoriesPageProps = {
@@ -40,6 +44,7 @@ type CategoriesPageProps = {
   onToggleFavorite?: (id: string) => void;
   initialPath?: CategoryContinueSnapshot | null;
   onInitialPathConsumed?: () => void;
+  onPracticeTopic: (scope: StudyDeckScope, title: string) => void;
 };
 
 const GROUPS = ['start', 'core', 'advanced'] as const;
@@ -83,6 +88,7 @@ export function CategoriesPage({
   onToggleFavorite,
   initialPath = null,
   onInitialPathConsumed,
+  onPracticeTopic,
 }: CategoriesPageProps) {
   const questions = useQuestions();
   const { dismissTop } = useBackNavigation();
@@ -243,6 +249,22 @@ export function CategoriesPage({
     setSelectedSub(id);
   };
 
+  const topicCounts = useCallback(
+    (scope: StudyDeckScope) => {
+      const pool = filterQuestionsByScope(questions, scope);
+      const unlearned = pool.filter((q) => !known.has(q.id)).length;
+      return { total: pool.length, unlearned };
+    },
+    [known, questions],
+  );
+
+  const startTopicPractice = useCallback(
+    (scope: StudyDeckScope) => {
+      onPracticeTopic(scope, formatTopicPracticeTitle(scope));
+    },
+    [onPracticeTopic],
+  );
+
   const renderSubGrid = (subCards: SubCard[], onPick: (id: string) => void) => (
     <ul className="cat-grid cat-grid--rich">
       {subCards.map((c) => (
@@ -276,6 +298,8 @@ export function CategoriesPage({
     const meta = cards.find((c) => c.id === selected);
     const step = CATEGORY_ORDER.indexOf(selected) + 1;
     const subCount = subcategoriesFor(selected).length;
+    const catScope = buildScopeFromCategory(selected);
+    const catCounts = topicCounts(catScope);
     return (
       <Screen tone="subtle">
         <PageHeader
@@ -288,6 +312,13 @@ export function CategoriesPage({
           }
           back={{ label: 'Категории', onClick: goBackUi }}
         />
+        <TopicPracticeCta
+          title={formatTopicPracticeTitle(catScope)}
+          subtitle={topicPracticeSubtitle(catScope)}
+          total={catCounts.total}
+          unlearned={catCounts.unlearned}
+          onStart={() => startTopicPractice(catScope)}
+        />
         {renderSubGrid(topicSubCards, openSub)}
       </Screen>
     );
@@ -296,6 +327,8 @@ export function CategoriesPage({
   if (selected === 'frontend' && selectedSub === 'frameworks' && !frameworkSub) {
     const fwTotal = questions.filter((q) => q.subcategory === 'frameworks');
     const fwDone = fwTotal.filter((q) => known.has(q.id)).length;
+    const fwScope = buildScopeFromCategory('frontend', 'frameworks');
+    const fwCounts = topicCounts(fwScope);
     return (
       <Screen tone="subtle">
         <PageHeader
@@ -303,6 +336,13 @@ export function CategoriesPage({
           title="Подкатегории"
           lede={`${fwDone} из ${fwTotal.length} выучено · ${FRAMEWORK_SUBCATEGORY_ORDER.length} стеков`}
           back={{ label: CATEGORY_LABELS.frontend, onClick: goBackUi }}
+        />
+        <TopicPracticeCta
+          title={formatTopicPracticeTitle(fwScope)}
+          subtitle={topicPracticeSubtitle(fwScope)}
+          total={fwCounts.total}
+          unlearned={fwCounts.unlearned}
+          onStart={() => startTopicPractice(fwScope)}
         />
         {renderSubGrid(frameworkSubCards, (id) => setFrameworkSub(id as FrameworkId))}
       </Screen>
@@ -317,6 +357,8 @@ export function CategoriesPage({
         : null;
     const fwLabel = frameworkSub ? FRAMEWORK_LABELS[frameworkSub] : null;
     const parentLabel = CATEGORY_LABELS[selected];
+    const topicScope = buildScopeFromCategory(selected, selectedSub, frameworkSub);
+    const { total: topicTotal, unlearned: topicUnlearned } = topicCounts(topicScope);
 
     return (
       <Screen tone="subtle">
@@ -339,6 +381,13 @@ export function CategoriesPage({
               ? { label: 'Фреймворки', onClick: goBackUi }
               : { label: parentLabel, onClick: goBackUi }
           }
+        />
+        <TopicPracticeCta
+          title={formatTopicPracticeTitle(topicScope)}
+          subtitle={topicPracticeSubtitle(topicScope)}
+          total={topicTotal}
+          unlearned={topicUnlearned}
+          onStart={() => startTopicPractice(topicScope)}
         />
         <QuestionList
           key={`${selected}-${selectedSub}-${frameworkSub ?? ''}`}

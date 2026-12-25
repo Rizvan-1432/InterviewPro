@@ -1182,6 +1182,40 @@ select {
   border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
 }
 
+.topic-practice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  margin-bottom: 18px;
+  padding: 14px 16px;
+  border-radius: var(--radius-lg);
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--border));
+  background: color-mix(in srgb, var(--accent) 6%, var(--card));
+}
+
+.topic-practice__copy {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+
+.topic-practice__title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.topic-practice__meta {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.topic-practice__btn {
+  flex-shrink: 0;
+}
+
 .profile-backup__hint {
   margin: 0 0 14px;
   font-size: 14px;

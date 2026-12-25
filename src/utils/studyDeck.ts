@@ -1,8 +1,36 @@
 import type { Question } from '../types';
 import type { CardProgress, ProgressMap, StudyModeId } from '../types/progress';
+import type { StudyDeckScope } from '../types/studyLaunch';
 import { CATEGORY_LABELS, type CategoryId } from '../types';
 import { sortQuestionsByLearningPath } from './questionOrder';
 import { isDue } from './spacedRepetition';
+
+export function filterQuestionsByScope(questions: Question[], scope: StudyDeckScope): Question[] {
+  return questions.filter((q) => {
+    if (q.category !== scope.category) return false;
+    if (scope.subcategory != null && scope.subcategory !== '' && q.subcategory !== scope.subcategory) {
+      return false;
+    }
+    if (scope.framework && q.framework !== scope.framework) {
+      return false;
+    }
+    return true;
+  });
+}
+
+/** Колода по выбранной теме: сначала невыученные по пути, иначе повтор всей темы. */
+export function buildTopicPracticeDeck(
+  questions: Question[],
+  progress: ProgressMap,
+  scope: StudyDeckScope,
+): Question[] {
+  const pool = filterQuestionsByScope(questions, scope);
+  const unlearned = sortQuestionsByLearningPath(
+    pool.filter((q) => !progressOf(progress, q.id)?.known),
+  );
+  if (unlearned.length > 0) return unlearned;
+  return shuffle(pool);
+}
 
 function shuffle<T>(items: T[]): T[] {
   const copy = [...items];
@@ -67,46 +95,47 @@ export function buildStudyDeck(
   questions: Question[],
   progress: ProgressMap,
   mode: StudyModeId,
-  options?: { examSize?: number; now?: number },
+  options?: { examSize?: number; now?: number; scope?: StudyDeckScope },
 ): Question[] {
   const now = options?.now ?? Date.now();
   const examSize = options?.examSize ?? 10;
+  const catalog = options?.scope ? filterQuestionsByScope(questions, options.scope) : questions;
 
   if (mode === 'unlearned') {
-    return sortQuestionsByLearningPath(questions.filter((q) => !progressOf(progress, q.id)?.known));
+    return sortQuestionsByLearningPath(catalog.filter((q) => !progressOf(progress, q.id)?.known));
   }
 
   if (mode === 'learned') {
-    return sortQuestionsByLearningPath(questions.filter((q) => Boolean(progressOf(progress, q.id)?.known)));
+    return sortQuestionsByLearningPath(catalog.filter((q) => Boolean(progressOf(progress, q.id)?.known)));
   }
 
   if (mode === 'random') {
-    return shuffle(questions.filter((q) => !progressOf(progress, q.id)?.known));
+    return shuffle(catalog.filter((q) => !progressOf(progress, q.id)?.known));
   }
 
   if (mode === 'due') {
-    const due = questions.filter((q) => isDue(progressOf(progress, q.id), now));
+    const due = catalog.filter((q) => isDue(progressOf(progress, q.id), now));
     return shuffle(due);
   }
 
   if (mode === 'favorites') {
-    return sortQuestionsByLearningPath(questions.filter((q) => progressOf(progress, q.id)?.favorite));
+    return sortQuestionsByLearningPath(catalog.filter((q) => progressOf(progress, q.id)?.favorite));
   }
 
   if (mode === 'weak') {
-    const weak = computeWeakTopics(questions, progress, 3);
+    const weak = computeWeakTopics(catalog, progress, 3);
     const weakIds = new Set(weak.map((w) => w.id));
-    const pool = questions.filter((q) => weakIds.has(q.category) && !progressOf(progress, q.id)?.known);
-    return shuffle(pool.length ? pool : questions.filter((q) => !progressOf(progress, q.id)?.known));
+    const pool = catalog.filter((q) => weakIds.has(q.category) && !progressOf(progress, q.id)?.known);
+    return shuffle(pool.length ? pool : catalog.filter((q) => !progressOf(progress, q.id)?.known));
   }
 
   if (mode === 'write' || mode === 'exam') {
-    const pool = questions.filter((q) => !progressOf(progress, q.id)?.known);
-    const source = pool.length >= Math.min(examSize, 5) ? pool : questions;
+    const pool = catalog.filter((q) => !progressOf(progress, q.id)?.known);
+    const source = pool.length >= Math.min(examSize, 5) ? pool : catalog;
     return shuffle(source).slice(0, Math.min(examSize, source.length));
   }
 
-  return sortQuestionsByLearningPath(questions);
+  return sortQuestionsByLearningPath(catalog);
 }
 
 export function countDue(questions: Question[], progress: ProgressMap, now = Date.now()): number {

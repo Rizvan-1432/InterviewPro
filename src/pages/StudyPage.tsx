@@ -13,31 +13,62 @@ import { StudyModeHub } from '../components/study/StudyModeHub';
 import { PageHeader } from '../components/PageHeader';
 import { Screen } from '../components/Screen';
 import { useQuestions } from '../hooks/useQuestionsCatalog';
+import type { StudyLaunchConfig } from '../types/studyLaunch';
 import type { ProgressMap, ReviewGrade, StudyModeId } from '../types/progress';
 import type { Question } from '../types';
 import {
   buildStudyDeck,
+  buildTopicPracticeDeck,
   computeWeakTopics,
   countDue,
   countFavorites,
 } from '../utils/studyDeck';
+
+type StudySession = {
+  mode: StudyModeId;
+  deck: Question[];
+  sessionTitle?: string;
+};
 
 type StudyPageProps = {
   progress: ProgressMap;
   favorites: Set<string>;
   onRate: (id: string, grade: ReviewGrade) => void;
   onToggleFavorite: (id: string) => void;
-  initialMode?: StudyModeId | null;
-  onInitialModeConsumed?: () => void;
+  initialLaunch?: StudyLaunchConfig | null;
+  onInitialLaunchConsumed?: () => void;
   initialResume?: StudyContinueSnapshot | null;
   onInitialResumeConsumed?: () => void;
 };
 
-function createSession(mode: StudyModeId, questions: Question[], progress: ProgressMap, examSize: number) {
+function createSession(
+  mode: StudyModeId,
+  questions: Question[],
+  progress: ProgressMap,
+  examSize: number,
+): StudySession {
   return {
     mode,
     deck: buildStudyDeck(questions, progress, mode, { examSize }),
   };
+}
+
+function createSessionFromLaunch(
+  launch: StudyLaunchConfig,
+  questions: Question[],
+  progress: ProgressMap,
+  examSize: number,
+): StudySession {
+  if (launch.kind === 'topic') {
+    const deck = buildTopicPracticeDeck(questions, progress, launch.scope);
+    const unlearnedLeft = deck.some((q) => !progress[q.id]?.known);
+    return {
+      mode: unlearnedLeft ? 'unlearned' : 'random',
+      deck,
+      sessionTitle: launch.title,
+    };
+  }
+  return createSession(launch.mode, questions, progress, examSize);
 }
 
 export function StudyPage({
@@ -45,8 +76,8 @@ export function StudyPage({
   favorites,
   onRate,
   onToggleFavorite,
-  initialMode = null,
-  onInitialModeConsumed,
+  initialLaunch = null,
+  onInitialLaunchConsumed,
   initialResume = null,
   onInitialResumeConsumed,
 }: StudyPageProps) {
@@ -54,7 +85,7 @@ export function StudyPage({
   const [examSize, setExamSize] = useState(10);
   const [timerOn, setTimerOn] = useState(false);
   const [timerSeconds, setTimerSeconds] = useState(60);
-  const [session, setSession] = useState<{ mode: StudyModeId; deck: Question[] } | null>(null);
+  const [session, setSession] = useState<StudySession | null>(null);
   const [sessionKey, setSessionKey] = useState(0);
   const [cardIndex, setCardIndex] = useState(0);
   const [examResults, setExamResults] = useState<StudyExamResultSnapshot[]>([]);
@@ -99,7 +130,7 @@ export function StudyPage({
 
   useEffect(() => {
     if (launchHandled.current) return;
-    if (!initialResume && !initialMode) return;
+    if (!initialResume && !initialLaunch) return;
 
     if (initialResume) {
       const resolved = resolveStudyResume(initialResume, questions);
@@ -121,21 +152,22 @@ export function StudyPage({
       return;
     }
 
-    if (initialMode) {
+    if (initialLaunch) {
+      if (initialLaunch.kind === 'topic' && questions.length === 0) return;
       launchHandled.current = true;
       clearStudyContinue();
-      const next = createSession(initialMode, questions, progress, examSize);
+      const next = createSessionFromLaunch(initialLaunch, questions, progress, examSize);
       setSession(next);
       setCardIndex(0);
       setExamResults([]);
       setSessionKey((k) => k + 1);
-      onInitialModeConsumed?.();
+      onInitialLaunchConsumed?.();
     }
   }, [
     examSize,
-    initialMode,
+    initialLaunch,
     initialResume,
-    onInitialModeConsumed,
+    onInitialLaunchConsumed,
     onInitialResumeConsumed,
     progress,
     questions,
@@ -221,6 +253,7 @@ export function StudyPage({
           timerOn={timerOn}
           timerSeconds={timerSeconds}
           writeMode={session.mode === 'write'}
+          sessionTitle={session.sessionTitle}
           onRate={onRate}
           onToggleFavorite={onToggleFavorite}
           onExit={exit}

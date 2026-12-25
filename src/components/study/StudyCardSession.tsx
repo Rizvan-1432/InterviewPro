@@ -22,6 +22,7 @@ type StudyCardSessionProps = {
   initialIndex?: number;
   onCardIndexChange?: (index: number) => void;
   onSessionComplete?: () => void;
+  sessionTitle?: string;
 };
 
 const MODE_TITLE: Partial<Record<StudyModeId, string>> = {
@@ -191,6 +192,7 @@ export function StudyCardSession({
   initialIndex = 0,
   onCardIndexChange,
   onSessionComplete,
+  sessionTitle,
 }: StudyCardSessionProps) {
   const [index, setIndex] = useState(() =>
     deck.length ? Math.min(Math.max(0, initialIndex), deck.length - 1) : 0,
@@ -239,7 +241,7 @@ export function StudyCardSession({
           ← Режимы
         </button>
         <p className="study-session__meta">
-          {MODE_TITLE[mode] ?? 'Практика'} · {safeIndex + 1}/{deck.length}
+          {sessionTitle ?? MODE_TITLE[mode] ?? 'Практика'} · {safeIndex + 1}/{deck.length}
         </p>
         <span className="study-session__spacer" />
       </div>

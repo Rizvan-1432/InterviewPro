@@ -20,11 +20,12 @@ import { LearnedPage } from './pages/LearnedPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { StudyPage } from './pages/StudyPage';
 import { PwaUpdatePrompt } from './components/PwaUpdatePrompt';
+import type { StudyDeckScope, StudyLaunchConfig } from './types/studyLaunch';
 import type { StudyModeId } from './types/progress';
 
 function AppShell() {
   const [tab, setTab] = useState<AppTab>('home');
-  const [studyLaunchMode, setStudyLaunchMode] = useState<StudyModeId | null>(null);
+  const [studyLaunch, setStudyLaunch] = useState<StudyLaunchConfig | null>(null);
   const [studyLaunchResume, setStudyLaunchResume] = useState<StudyContinueSnapshot | null>(null);
   const [studyLaunchId, setStudyLaunchId] = useState(0);
   const [categoryLaunchPath, setCategoryLaunchPath] = useState<CategoryContinueSnapshot | null>(
@@ -46,13 +47,20 @@ function AppShell() {
 
   const goStudy = useCallback((mode?: StudyModeId) => {
     setStudyLaunchResume(null);
-    setStudyLaunchMode(mode ?? null);
+    setStudyLaunch(mode ? { kind: 'mode', mode } : null);
+    setStudyLaunchId((id) => id + 1);
+    setTab('study');
+  }, []);
+
+  const goPracticeTopic = useCallback((scope: StudyDeckScope, title: string) => {
+    setStudyLaunchResume(null);
+    setStudyLaunch({ kind: 'topic', scope, title });
     setStudyLaunchId((id) => id + 1);
     setTab('study');
   }, []);
 
   const goContinueStudy = useCallback((snapshot: StudyContinueSnapshot) => {
-    setStudyLaunchMode(null);
+    setStudyLaunch(null);
     setStudyLaunchResume(snapshot);
     setStudyLaunchId((id) => id + 1);
     setTab('study');
@@ -65,7 +73,7 @@ function AppShell() {
   }, []);
 
   const clearStudyLaunch = useCallback(() => {
-    setStudyLaunchMode(null);
+    setStudyLaunch(null);
     setStudyLaunchResume(null);
   }, []);
 
@@ -121,6 +129,7 @@ function AppShell() {
                 onToggleFavorite={toggleFavorite}
                 initialPath={categoryLaunchPath}
                 onInitialPathConsumed={() => setCategoryLaunchPath(null)}
+                onPracticeTopic={goPracticeTopic}
               />
             ) : null}
             {tab === 'study' ? (
@@ -130,9 +139,9 @@ function AppShell() {
                 favorites={favorites}
                 onRate={rate}
                 onToggleFavorite={toggleFavorite}
-                initialMode={studyLaunchMode}
+                initialLaunch={studyLaunch}
                 initialResume={studyLaunchResume}
-                onInitialModeConsumed={clearStudyLaunch}
+                onInitialLaunchConsumed={clearStudyLaunch}
                 onInitialResumeConsumed={clearStudyLaunch}
               />
             ) : null}
