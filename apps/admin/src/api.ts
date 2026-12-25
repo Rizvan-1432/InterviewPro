@@ -116,16 +116,27 @@ async function request(input: string, init?: RequestInit): Promise<Response> {
   }
 }
 
+function localizeAdminError(message: string): string {
+  const trimmed = message.trim();
+  if (/invalid admin key/i.test(trimmed)) return 'Неверный ключ администратора';
+  if (/ADMIN_API_KEY is not configured/i.test(trimmed)) {
+    return 'Ключ администратора не настроен на сервере';
+  }
+  if (/^unauthorized$/i.test(trimmed)) return 'Требуется авторизация';
+  return trimmed || 'Произошла ошибка';
+}
+
 async function parseError(res: Response): Promise<string> {
   try {
     const body = (await res.json()) as { message?: string | string[] };
     const msg = body.message;
-    if (Array.isArray(msg)) return msg.join(', ');
-    if (msg) return msg;
+    if (Array.isArray(msg)) return localizeAdminError(msg.join(', '));
+    if (msg) return localizeAdminError(msg);
   } catch {
     /* not json */
   }
-  return res.statusText || `HTTP ${res.status}`;
+  if (res.status === 401) return 'Неверный ключ администратора';
+  return localizeAdminError(res.statusText || `HTTP ${res.status}`);
 }
 
 export async function fetchHealth(): Promise<boolean> {

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useScrollToTop } from '../../lib/scrollAppToTop';
 import type { Question } from '../../types';
 import type { ReviewGrade, StudyModeId } from '../../types/progress';
@@ -84,8 +84,18 @@ function CardBody({
   const [reveal, setReveal] = useState(false);
   const [draft, setDraft] = useState('');
   const [rating, setRating] = useState<ReviewGrade | null>(null);
+  const actionsRef = useRef<HTMLDivElement>(null);
 
   const openAnswer = useCallback(() => setReveal(true), []);
+
+  useEffect(() => {
+    if (!reveal) return;
+    const node = actionsRef.current;
+    if (!node) return;
+    window.requestAnimationFrame(() => {
+      node.scrollIntoView({ block: 'end', inline: 'nearest', behavior: 'smooth' });
+    });
+  }, [reveal]);
 
   const submitGrade = useCallback(
     (grade: ReviewGrade) => {
@@ -200,7 +210,7 @@ function CardBody({
         )}
       </article>
 
-      <div className="study-actions study-actions--stack">
+      <div ref={actionsRef} className="study-actions study-actions--stack">
         {!reveal ? (
           <button type="button" className="btn btn--primary btn--shine" onClick={openAnswer}>
             {oralMode ? 'Закончить ответ' : writeMode ? 'Сверить с эталоном' : 'Показать ответ'}

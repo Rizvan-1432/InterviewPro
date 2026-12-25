@@ -24,6 +24,7 @@ html {
   -webkit-text-size-adjust: 100%;
   width: 100%;
   overflow-x: clip;
+  scroll-padding-bottom: calc(var(--nav-h) + 24px + env(safe-area-inset-bottom, 0px));
 }
 
 body {
@@ -64,7 +65,7 @@ body {
   width: 100%;
   min-width: 0;
   margin: 0 auto;
-  padding: 24px 20px calc(var(--nav-h) + 24px + env(safe-area-inset-bottom, 0px));
+  padding: 24px 20px calc(var(--nav-h) + 48px + env(safe-area-inset-bottom, 0px));
   overflow-x: clip;
 }
 
@@ -574,6 +575,12 @@ select {
 
 .study-actions {
   margin-top: 20px;
+  padding-bottom: 12px;
+  scroll-margin-bottom: calc(var(--nav-h) + 28px + env(safe-area-inset-bottom, 0px));
+}
+
+.study-session {
+  padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
 }
 
 .study-empty h1 {
@@ -1594,6 +1601,11 @@ select {
   line-height: 1.45;
 }
 
+.profile-catalog__admin-url {
+  overflow-wrap: break-word;
+  word-break: keep-all;
+}
+
 .profile-catalog__admin {
   display: block;
   margin-top: 10px;
@@ -1621,7 +1633,7 @@ select {
 
 @media (max-width: 480px) {
   .app {
-    padding: 18px 16px calc(var(--nav-h) + 20px + env(safe-area-inset-bottom, 0px));
+    padding: 18px 16px calc(var(--nav-h) + 56px + env(safe-area-inset-bottom, 0px));
   }
 }
 

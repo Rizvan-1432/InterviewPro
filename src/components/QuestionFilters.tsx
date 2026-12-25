@@ -1,6 +1,7 @@
 import type { Difficulty } from '../types';
 import { DIFFICULTY_LABELS } from '../types';
 import type { DifficultyFilter } from '../utils/filterQuestions';
+import { ruQuestions } from '../utils/ruPlural';
 
 type QuestionFiltersProps = {
   query: string;
@@ -48,22 +49,29 @@ export function QuestionFilters({
       />
       <h2 className="sr-only">Фильтры</h2>
       <ul className="question-filters__levels" role="list">
-        {LEVELS.map((lvl) => (
-          <li key={lvl.id}>
-            <button
-              type="button"
-              className={
-                difficulty === lvl.id
-                  ? 'question-filters__chip question-filters__chip--on'
-                  : 'question-filters__chip'
-              }
-              aria-pressed={difficulty === lvl.id}
-              onClick={() => onDifficultyChange(lvl.id)}
-            >
-              {lvl.label}
-            </button>
-          </li>
-        ))}
+        {LEVELS.map((lvl) => {
+          const isAll = lvl.id === 'all';
+          const pressed = isAll ? difficulty === 'all' && !onlyUnlearned : difficulty === lvl.id;
+          return (
+            <li key={lvl.id}>
+              <button
+                type="button"
+                className={
+                  pressed
+                    ? 'question-filters__chip question-filters__chip--on'
+                    : 'question-filters__chip'
+                }
+                aria-pressed={pressed}
+                onClick={() => {
+                  onDifficultyChange(lvl.id);
+                  if (isAll) onOnlyUnlearnedChange(false);
+                }}
+              >
+                {lvl.label}
+              </button>
+            </li>
+          );
+        })}
         {showOnlyUnlearned ? (
           <li>
             <button
@@ -83,7 +91,7 @@ export function QuestionFilters({
       </ul>
       <p className="question-filters__meta" role="status">
         {matchCount === totalCount
-          ? `${totalCount} вопросов`
+          ? ruQuestions(totalCount)
           : `Показано ${matchCount} из ${totalCount}`}
       </p>
     </section>

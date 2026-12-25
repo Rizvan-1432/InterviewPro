@@ -23,6 +23,15 @@ import { CatalogImport } from './components/CatalogImport';
 
 const STORAGE_URL = 'interviewpro-admin-api-url';
 
+function pluralQuestions(n: number): string {
+  const abs = Math.abs(n) % 100;
+  const last = abs % 10;
+  if (abs > 10 && abs < 20) return 'вопросов';
+  if (last === 1) return 'вопрос';
+  if (last >= 2 && last <= 4) return 'вопроса';
+  return 'вопросов';
+}
+
 const emptyForm = (): QuestionRow => ({
   id: '',
   category: 'frontend',
@@ -223,7 +232,7 @@ export function App() {
     const msg =
       ids.length === 1
         ? `Удалить вопрос ${ids[0]}?`
-        : `Удалить ${ids.length} вопросов? Это нельзя отменить.`;
+        : `Удалить ${ids.length} ${pluralQuestions(ids.length)}? Это нельзя отменить.`;
     if (!confirm(msg)) return;
     setError(null);
     try {

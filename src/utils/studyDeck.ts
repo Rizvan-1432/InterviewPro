@@ -67,9 +67,7 @@ export function countExamPool(
 ): number {
   const catalog = scope ? filterQuestionsByScope(questions, scope) : questions;
   const learned = catalog.filter((q) => Boolean(progressOf(progress, q.id)?.known));
-  let pool = filterByExamDifficulty(learned, difficulty);
-  if (pool.length < 3) pool = learned;
-  return pool.length;
+  return filterByExamDifficulty(learned, difficulty).length;
 }
 
 export type WeakTopic = {
@@ -170,10 +168,7 @@ export function buildStudyDeck(
   if (mode === 'exam') {
     const difficulty = options?.examDifficulty ?? 'all';
     const learned = catalog.filter((q) => Boolean(progressOf(progress, q.id)?.known));
-    let pool = filterByExamDifficulty(learned, difficulty);
-    if (pool.length < Math.min(examSize, 3)) {
-      pool = filterByExamDifficulty(learned, 'all');
-    }
+    const pool = filterByExamDifficulty(learned, difficulty);
     return shuffle(pool).slice(0, Math.min(examSize, pool.length));
   }
 

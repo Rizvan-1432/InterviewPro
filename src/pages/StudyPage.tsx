@@ -13,6 +13,7 @@ import { StudyModeHub } from '../components/study/StudyModeHub';
 import { PageHeader } from '../components/PageHeader';
 import { Screen } from '../components/Screen';
 import { useQuestions } from '../hooks/useQuestionsCatalog';
+import { useBackLayer, useBackNavigation } from '../context/BackNavigationContext';
 import {
   EXAM_SIZE_OPTIONS,
   type ExamDifficultyFilter,
@@ -105,6 +106,7 @@ export function StudyPage({
   onInitialResumeConsumed,
 }: StudyPageProps) {
   const questions = useQuestions();
+  const { dismissTop } = useBackNavigation();
   const [writeSize, setWriteSize] = useState(10);
   const [examSize, setExamSize] = useState<ExamSizeOption>(10);
   const [examDifficulty, setExamDifficulty] = useState<ExamDifficultyFilter>('all');
@@ -243,9 +245,16 @@ export function StudyPage({
     persistStudyProgress(nextSession, 0, []);
   }
 
-  function exit() {
+  const exit = useCallback(() => {
     setSession(null);
-  }
+  }, []);
+
+  const exitFromUi = useCallback(() => {
+    setSession(null);
+    dismissTop();
+  }, [dismissTop]);
+
+  useBackLayer(Boolean(session), exit);
 
   const handleSessionComplete = useCallback(() => {
     clearStudyContinue();
@@ -315,7 +324,7 @@ export function StudyPage({
           onToggleKnown={onToggleKnown}
           onToggleFavorite={onToggleFavorite}
           onRate={onRate}
-          onExit={exit}
+          onExit={exitFromUi}
           initialIndex={cardIndex}
           initialResults={examResults}
           onCardIndexChange={handleExamProgress}
@@ -335,7 +344,7 @@ export function StudyPage({
           sessionTitle={session.sessionTitle}
           onRate={onRate}
           onToggleFavorite={onToggleFavorite}
-          onExit={exit}
+          onExit={exitFromUi}
           initialIndex={cardIndex}
           onCardIndexChange={handleCardIndexChange}
           onSessionComplete={handleSessionComplete}

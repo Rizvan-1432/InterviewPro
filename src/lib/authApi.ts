@@ -1,3 +1,4 @@
+import { localizeApiErrorMessage } from './apiErrorMessages';
 import { resolveApiBase } from './apiBase';
 import { loadAuthToken } from './authStorage';
 import type { ProgressBackupV1 } from './progressBackup';
@@ -26,12 +27,12 @@ async function parseApiError(res: Response): Promise<string> {
   try {
     const body = (await res.json()) as { message?: string | string[] };
     const msg = body.message;
-    if (Array.isArray(msg)) return msg.join(', ');
-    if (msg) return msg;
+    if (Array.isArray(msg)) return localizeApiErrorMessage(msg.join(', '));
+    if (msg) return localizeApiErrorMessage(msg);
   } catch {
     /* ignore */
   }
-  return res.statusText || `HTTP ${res.status}`;
+  return localizeApiErrorMessage(res.statusText || `HTTP ${res.status}`);
 }
 
 async function authFetch(path: string, init?: RequestInit): Promise<Response> {

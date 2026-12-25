@@ -17,6 +17,7 @@ import { computeDailyGoal } from '../lib/dailyGoal';
 import { PRACTICE_STATS_STORAGE_KEY } from '../lib/practiceStats';
 import { computeStudyStats } from '../lib/practiceStats';
 import { computeWeakTopics, countDue } from '../utils/studyDeck';
+import { ruCards, ruCount, ruPlural } from '../utils/ruPlural';
 
 type HomePageProps = {
   displayName: string;
@@ -30,7 +31,7 @@ type HomePageProps = {
 };
 
 function hintForProgress(percent: number, left: number, due: number): string {
-  if (due > 0) return `На сегодня ${due} карточек к повтору — лучше разобрать их в первую очередь.`;
+  if (due > 0) return `На сегодня ${ruCards(due)} к повтору — лучше разобрать их в первую очередь.`;
   if (left === 0) return 'Все вопросы в базе отмечены — время углубиться в практику и экзамены.';
   if (percent === 0) return 'Пара вопросов в день — и к собесу вы придёте увереннее.';
   if (percent < 35) return 'Отличное начало. Закрепите темы, где осталось больше всего.';
@@ -177,7 +178,7 @@ export function HomePage({
         <ul className="home-metrics">
           <li className="home-metric">
             <span className="home-metric__value">{categoryCount}</span>
-            <span className="home-metric__label">категорий</span>
+            <span className="home-metric__label">{ruPlural(categoryCount, 'категория', 'категории', 'категорий')}</span>
           </li>
           <li className="home-metric">
             <span className="home-metric__value">{learned}</span>
@@ -226,7 +227,7 @@ export function HomePage({
                   <span className="home-focus-card__body">
                     <span className="home-focus-card__title">{c.label}</span>
                     <span className="home-focus-card__meta">
-                      {c.done} из {c.total} · {c.left} новых
+                      {c.done} из {c.total} · {ruCount(c.left, 'новый', 'новых', 'новых')}
                     </span>
                     <span className="progress-bar progress-bar--thin home-focus-card__bar">
                       <span

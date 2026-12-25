@@ -9,6 +9,10 @@ type Props = {
   defaultDisplayName: string;
 };
 
+function isValidEmail(value: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
+}
+
 export function ProfileAccountPanel({
   syncStatus,
   syncing,
@@ -23,6 +27,8 @@ export function ProfileAccountPanel({
   const [displayName, setDisplayName] = useState(defaultDisplayName);
   const [busy, setBusy] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const [emailError, setEmailError] = useState<string | null>(null);
+  const [passwordError, setPasswordError] = useState<string | null>(null);
 
   if (!apiAvailable) {
     return (
@@ -38,8 +44,34 @@ export function ProfileAccountPanel({
     );
   }
 
+  const validate = (): boolean => {
+    let ok = true;
+    const nextEmail = email.trim();
+    if (!nextEmail) {
+      setEmailError('Укажите email');
+      ok = false;
+    } else if (!isValidEmail(nextEmail)) {
+      setEmailError('Укажите корректный email');
+      ok = false;
+    } else {
+      setEmailError(null);
+    }
+
+    if (!password) {
+      setPasswordError('Укажите пароль');
+      ok = false;
+    } else if (mode === 'register' && password.length < 8) {
+      setPasswordError('Пароль не короче 8 символов');
+      ok = false;
+    } else {
+      setPasswordError(null);
+    }
+    return ok;
+  };
+
   const submit = async () => {
     setFormError(null);
+    if (!validate()) return;
     setBusy(true);
     try {
       if (mode === 'login') {
@@ -117,7 +149,12 @@ export function ProfileAccountPanel({
           role="tab"
           aria-selected={mode === 'login'}
           className={mode === 'login' ? 'profile-account__tab profile-account__tab--active' : 'profile-account__tab'}
-          onClick={() => setMode('login')}
+          onClick={() => {
+            setMode('login');
+            setEmailError(null);
+            setPasswordError(null);
+            setFormError(null);
+          }}
         >
           Вход
         </button>
@@ -126,13 +163,19 @@ export function ProfileAccountPanel({
           role="tab"
           aria-selected={mode === 'register'}
           className={mode === 'register' ? 'profile-account__tab profile-account__tab--active' : 'profile-account__tab'}
-          onClick={() => setMode('register')}
+          onClick={() => {
+            setMode('register');
+            setEmailError(null);
+            setPasswordError(null);
+            setFormError(null);
+          }}
         >
           Регистрация
         </button>
       </div>
       <form
         className="profile-account__form"
+        noValidate
         onSubmit={(e) => {
           e.preventDefault();
           void submit();
@@ -156,10 +199,19 @@ export function ProfileAccountPanel({
             className="field__input field__input--inset"
             type="email"
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              if (emailError) setEmailError(null);
+            }}
             autoComplete="email"
-            required
+            aria-invalid={Boolean(emailError)}
+            aria-describedby={emailError ? 'profile-email-error' : undefined}
           />
+          {emailError ? (
+            <span id="profile-email-error" className="profile-account__error" role="alert">
+              {emailError}
+            </span>
+          ) : null}
         </label>
         <label className="field field--flush">
           <span className="field__label">Пароль</span>
@@ -167,11 +219,19 @@ export function ProfileAccountPanel({
             className="field__input field__input--inset"
             type="password"
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            onChange={(e) => {
+              setPassword(e.target.value);
+              if (passwordError) setPasswordError(null);
+            }}
             autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-            minLength={8}
-            required
+            aria-invalid={Boolean(passwordError)}
+            aria-describedby={passwordError ? 'profile-password-error' : undefined}
           />
+          {passwordError ? (
+            <span id="profile-password-error" className="profile-account__error" role="alert">
+              {passwordError}
+            </span>
+          ) : null}
         </label>
         {formError ? (
           <p className="profile-account__error" role="alert">

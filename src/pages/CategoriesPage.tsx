@@ -36,6 +36,7 @@ import type { StudyDeckScope } from '../types/studyLaunch';
 import { filterQuestionsByScope } from '../utils/studyDeck';
 import { buildScopeFromCategory, formatTopicPracticeTitle, topicPracticeSubtitle } from '../utils/studyTopic';
 import { CATEGORY_LABELS, type CategoryId, type Question } from '../types';
+import { ruCount, ruQuestions } from '../utils/ruPlural';
 
 type CategoriesPageProps = {
   known: Set<string>;
@@ -305,8 +306,8 @@ export function CategoriesPage({
           title="Подкатегории"
           lede={
             meta
-              ? `${meta.done} из ${meta.total} выучено · ${subCount} подтем`
-              : `${subCount} подтем`
+              ? `${meta.done} из ${meta.total} выучено · ${ruCount(subCount, 'подтема', 'подтемы', 'подтем')}`
+              : ruCount(subCount, 'подтема', 'подтемы', 'подтем')
           }
           back={{ label: 'Категории', onClick: goBackUi }}
         />
@@ -413,7 +414,7 @@ export function CategoriesPage({
           <strong>{totalLearned}</strong> выучено в базе
         </span>
         <span className="stat-strip__dot" aria-hidden="true" />
-        <span className="stat-strip__item">{questions.length} вопросов всего</span>
+        <span className="stat-strip__item">{ruQuestions(questions.length)} всего</span>
       </div>
 
       <QuestionFilters
@@ -421,7 +422,13 @@ export function CategoriesPage({
         difficulty={browseDifficulty}
         onlyUnlearned={browseOnlyUnlearned}
         onQueryChange={setBrowseQuery}
-        onDifficultyChange={setBrowseDifficulty}
+        onDifficultyChange={(value) => {
+          setBrowseDifficulty(value);
+          if (value === 'all') {
+            setBrowseOnlyUnlearned(false);
+            setBrowseQuery('');
+          }
+        }}
         onOnlyUnlearnedChange={setBrowseOnlyUnlearned}
         matchCount={browseResults.length}
         totalCount={questions.length}
@@ -439,7 +446,7 @@ export function CategoriesPage({
           emptyMessage={
             questions.length === 0
               ? 'Каталог пуст. Обновите его в профиле, когда API доступен.'
-              : 'Ничего не найдено. Сбросьте фильтры или измени запрос.'
+              : 'Ничего не найдено. Сбросьте фильтры или измените запрос.'
           }
         />
       ) : null}

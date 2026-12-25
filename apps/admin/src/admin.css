@@ -216,7 +216,15 @@ code {
 
 .admin-access-note a {
   color: var(--accent);
-  word-break: break-all;
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: none;
+}
+
+.admin-access-note__url {
+  display: inline;
+  overflow-wrap: break-word;
+  word-break: keep-all;
 }
 
 .panel__title {

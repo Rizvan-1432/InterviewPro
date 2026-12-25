@@ -21,6 +21,7 @@ import { countDue } from '../utils/studyDeck';
 import { ProfileAccountPanel } from '../components/ProfileAccountPanel';
 import { getAdminPanelUrl, openAdminPanel } from '../lib/adminUrl';
 import { CATEGORY_LABELS } from '../types';
+import { ruCount, ruQuestions } from '../utils/ruPlural';
 
 export type ProfileAccountSyncProps = {
   syncStatus: string | null;
@@ -104,7 +105,7 @@ export function ProfilePage({
     const backup = buildProgressBackup(progress, name);
     downloadProgressBackup(backup);
     setBackupMsg(
-      `Файл сохранён: ${progressEntries} записей прогресса, имя и «продолжить», если было.`,
+      `Файл сохранён: ${ruCount(progressEntries, 'запись', 'записи', 'записей')} прогресса, имя и «продолжить», если было.`,
     );
   };
 
@@ -131,15 +132,15 @@ export function ProfilePage({
       const replace = mergeWouldReplace(progress);
       const ok = window.confirm(
         replace
-          ? `Заменить текущий прогресс (${progressEntries} записей) на резервную копию (${entries} записей)?`
-          : `Восстановить прогресс из файла (${entries} записей)?`,
+          ? `Заменить текущий прогресс (${ruCount(progressEntries, 'запись', 'записи', 'записей')}) на резервную копию (${ruCount(entries, 'запись', 'записи', 'записей')})?`
+          : `Восстановить прогресс из файла (${ruCount(entries, 'запись', 'записи', 'записей')})?`,
       );
       if (!ok) {
         setBackupMsg('Импорт отменён.');
         return;
       }
       onRestoreBackup(parsed.data);
-      setBackupMsg(`Готово: восстановлено ${entries} записей.`);
+      setBackupMsg(`Готово: восстановлено ${ruCount(entries, 'запись', 'записи', 'записей')}.`);
     } catch {
       setBackupMsg('Не удалось прочитать файл.');
     } finally {
@@ -194,7 +195,7 @@ export function ProfilePage({
           </div>
           <div>
             <p className="profile-progress__stat">
-              <strong>{learned}</strong> из {total} вопросов
+              <strong>{learned}</strong> из {ruQuestions(total)}
             </p>
             <p className="profile-progress__muted">Отмечено как выученное</p>
           </div>
@@ -292,7 +293,7 @@ export function ProfilePage({
         </button>
         <p className="profile-catalog__admin-hint">
           Если из приложения не открывается — ссылка в браузере:{' '}
-          <a href={getAdminPanelUrl()} target="_blank" rel="noopener noreferrer">
+          <a className="profile-catalog__admin-url" href={getAdminPanelUrl()} target="_blank" rel="noopener noreferrer">
             {getAdminPanelUrl()}
           </a>
         </p>

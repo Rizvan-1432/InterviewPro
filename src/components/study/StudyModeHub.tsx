@@ -6,6 +6,7 @@ import {
 } from '../../types/exam';
 import type { StudyModeId } from '../../types/progress';
 import type { WeakTopic } from '../../utils/studyDeck';
+import { ruCount, ruQuestions } from '../../utils/ruPlural';
 
 export type ModeCounts = {
   unlearned: number;
@@ -170,8 +171,15 @@ export function StudyModeHub({
       <section className="study-hub__exam" aria-label="Настройки экзамена">
         <h3 className="study-hub__exam-title">Мини-экзамен</h3>
         <p className="study-hub__exam-meta">
-          Выучено в пуле: <strong>{examPool}</strong> вопр. · в сессии до {Math.min(examSize, examPool)}
-          {examPool === 0 ? ' — сначала отметьте вопросы как выученные в категориях или практике.' : ''}
+          Выучено в пуле: <strong>{ruQuestions(examPool)}</strong>
+          {examPool > 0 ? ` · в сессии до ${Math.min(examSize, examPool)}` : ''}
+          {examPool === 0
+            ? examDifficulty === 'senior'
+              ? ' — нет выученных вопросов уровня Senior. Отметьте такие вопросы как выученные или выберите другой уровень.'
+              : examDifficulty === 'middle_plus'
+                ? ' — нет выученных вопросов уровня Middle или Senior. Отметьте такие вопросы как выученные или выберите другой уровень.'
+                : ' — сначала отметьте вопросы как выученные в категориях или практике.'
+            : ''}
         </p>
         <div className="study-hub__exam-grid">
           <label className="study-hub__field">
@@ -253,11 +261,13 @@ export function StudyModeHub({
                 <span className="study-mode-card__title">{mode.title}</span>
                 <span className="study-mode-card__text">{mode.text}</span>
                 {typeof count === 'number' ? (
-                  <span className="study-mode-card__count">{count} карт.</span>
+                  <span className="study-mode-card__count">{ruCount(count, 'карточка', 'карточки', 'карточек')}</span>
                 ) : (
                   <span className="study-mode-card__count">
                     {mode.id === 'exam'
-                      ? `до ${Math.min(examSize, examPool)} вопр.`
+                      ? examPool === 0
+                        ? 'нет вопросов'
+                        : `до ${Math.min(examSize, examPool)} вопр.`
                       : mode.id === 'write' || mode.id === 'oral'
                         ? `до ${writeSize} вопр.`
                         : `до ${writeSize} вопр.`}
