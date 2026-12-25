@@ -5,6 +5,7 @@ import {
   loadCategoryContinue,
   loadStudyContinue,
 } from './continueLearning';
+import { exportDailyGoalForBackup, importDailyGoalFromBackup } from './dailyGoal';
 import { exportPracticeStatsForBackup, importPracticeStatsFromBackup } from './practiceStats';
 
 export const PROGRESS_BACKUP_VERSION = 1 as const;
@@ -20,6 +21,7 @@ export type ProgressBackupV1 = {
     study: StudyContinueSnapshot | null;
   };
   practiceStats?: ReturnType<typeof exportPracticeStatsForBackup>;
+  dailyGoal?: ReturnType<typeof exportDailyGoalForBackup>;
 };
 
 export type ProgressBackupParseResult =
@@ -62,6 +64,7 @@ export function buildProgressBackup(progress: ProgressMap, profileName: string):
       study: loadStudyContinue(),
     },
     practiceStats: exportPracticeStatsForBackup(),
+    dailyGoal: exportDailyGoalForBackup(),
   };
 }
 
@@ -152,6 +155,7 @@ export function downloadProgressBackup(backup: ProgressBackupV1) {
 export function applyProgressBackupSideEffects(backup: ProgressBackupV1) {
   importContinueSnapshots(backup.continue);
   importPracticeStatsFromBackup(backup.practiceStats);
+  importDailyGoalFromBackup(backup.dailyGoal);
 }
 
 /** Пустой прогресс для сравнения при импорте. */

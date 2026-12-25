@@ -13,6 +13,7 @@ import { PageHeader } from '../components/PageHeader';
 import { Screen } from '../components/Screen';
 import { CATEGORY_SHORT, categoryIdsOrdered } from '../constants/categories';
 import { useQuestions, useQuestionsCatalog, useReloadQuestions } from '../hooks/useQuestionsCatalog';
+import { DailyGoalSettings } from '../components/DailyGoalSettings';
 import { StudyStatsPanel } from '../components/StudyStatsPanel';
 import { describeCatalogForProfile } from '../lib/catalogStatus';
 import { computeStudyStats } from '../lib/practiceStats';
@@ -51,6 +52,7 @@ export function ProfilePage({
 }: ProfilePageProps) {
   const [updateMsg, setUpdateMsg] = useState<string | null>(null);
   const [backupMsg, setBackupMsg] = useState<string | null>(null);
+  const [goalTick, setGoalTick] = useState(0);
   const importInputRef = useRef<HTMLInputElement>(null);
   const importInputId = useId();
 
@@ -82,7 +84,7 @@ export function ProfilePage({
   const dueCount = useMemo(() => countDue(questions, progress), [questions, progress]);
   const studyStats = useMemo(
     () => computeStudyStats(questions, progress, dueCount),
-    [dueCount, progress, questions],
+    [dueCount, progress, questions, goalTick],
   );
 
   const progressEntries = countProgressEntries(progress);
@@ -188,6 +190,8 @@ export function ProfilePage({
           </div>
         </div>
       </section>
+
+      <DailyGoalSettings onChange={() => setGoalTick((t) => t + 1)} />
 
       <StudyStatsPanel stats={studyStats} variant="profile" />
 

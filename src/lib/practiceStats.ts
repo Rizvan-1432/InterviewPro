@@ -64,6 +64,12 @@ export function clearPracticeStats() {
   localStorage.removeItem(STATS_KEY);
 }
 
+export function getTodayReviewCount(now = Date.now()): number {
+  const date = formatDay(now);
+  const store = loadStats();
+  return store.days.find((d) => d.date === date)?.reviews ?? 0;
+}
+
 export type WeekGradeTotals = {
   reviews: number;
   again: number;

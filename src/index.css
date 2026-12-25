@@ -950,6 +950,107 @@ select {
   color: var(--muted-deep);
 }
 
+.daily-goal {
+  margin-bottom: 22px;
+  padding: 16px 18px;
+  border-radius: var(--radius-lg);
+  border: 1px solid color-mix(in srgb, var(--accent) 25%, var(--border));
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--card) 90%, var(--accent) 10%) 0%,
+    var(--surface) 100%
+  );
+}
+
+.daily-goal--done {
+  border-color: color-mix(in srgb, var(--accent-secondary) 40%, var(--border));
+}
+
+.daily-goal__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.daily-goal__title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.daily-goal__count {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--accent-secondary);
+}
+
+.daily-goal__track {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+
+.daily-goal__fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent-secondary), var(--accent));
+  transition: width 0.2s ease;
+}
+
+.daily-goal__text {
+  margin: 0 0 12px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.daily-goal__text--done {
+  color: var(--text);
+}
+
+.daily-goal__btn {
+  width: 100%;
+}
+
+.daily-goal-settings__hint {
+  margin: 0 0 12px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.daily-goal-settings__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.daily-goal-settings__chip {
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 8px 14px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.daily-goal-settings__chip--on {
+  color: var(--text);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+}
+
 .home-stats {
   margin-bottom: 28px;
 }

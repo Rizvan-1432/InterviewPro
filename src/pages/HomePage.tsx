@@ -11,7 +11,9 @@ import type {
   StudyContinueSnapshot,
 } from '../lib/continueLearning';
 import type { ProgressMap, StudyModeId } from '../types/progress';
+import { DailyGoalCard } from '../components/DailyGoalCard';
 import { StudyStatsPanel } from '../components/StudyStatsPanel';
+import { computeDailyGoal } from '../lib/dailyGoal';
 import { computeStudyStats } from '../lib/practiceStats';
 import { computeWeakTopics, countDue } from '../utils/studyDeck';
 
@@ -56,6 +58,7 @@ export function HomePage({
     () => computeStudyStats(questions, progress, dueCount),
     [dueCount, progress, questions],
   );
+  const dailyGoal = useMemo(() => computeDailyGoal(), []);
   const weakTopics = useMemo(() => computeWeakTopics(questions, progress, 3), [questions, progress]);
 
   const focus = useMemo(() => {
@@ -175,6 +178,8 @@ export function HomePage({
           </button>
         </div>
       </section>
+
+      <DailyGoalCard goal={dailyGoal} onGoStudy={onGoStudy} />
 
       <StudyStatsPanel stats={studyStats} variant="home" />
 
