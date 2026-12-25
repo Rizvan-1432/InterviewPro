@@ -2854,3 +2854,30 @@ select {
   font-size: 14px;
   line-height: 1.4;
 }
+
+/* #14 — крупные зоны нажатия в практике */
+.study-actions .btn,
+.study-actions--stack .btn,
+.modal__foot .btn,
+.modal__nav-btn {
+  min-height: 48px;
+  min-width: 48px;
+}
+
+.bottom-nav__item {
+  min-height: 48px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal-root,
+  .modal {
+    animation: none !important;
+  }
+
+  .btn,
+  .home-focus-card,
+  .progress-bar__fill,
+  .modal__close {
+    transition: none !important;
+  }
+}

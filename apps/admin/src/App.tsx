@@ -169,15 +169,6 @@ export function App() {
     const toCreate = rows.filter((r) => !existing.has(r.id.toLowerCase()));
     const toUpdate =
       mode === 'upsert' ? rows.filter((r) => existing.has(r.id.toLowerCase())) : [];
-    const skipped = mode === 'create' ? rows.length - toCreate.length : 0;
-
-    const summary = [
-      `Импорт: ${rows.length} в записи`,
-      mode === 'upsert'
-        ? `создать ${toCreate.length}, обновить ${toUpdate.length}`
-        : `создать ${toCreate.length}, пропустить занятые id: ${skipped}`,
-    ].join(' · ');
-    if (!confirm(`${summary}\n\nПродолжить?`)) return;
 
     setSaving(true);
     setError(null);
@@ -274,6 +265,7 @@ export function App() {
       {apiOnline === false ? <SetupBanner /> : null}
 
       <CatalogImport
+        existingItems={items}
         disabled={loading || saving || apiOnline === false}
         onImport={onCatalogImport}
       />

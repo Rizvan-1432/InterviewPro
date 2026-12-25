@@ -1,4 +1,6 @@
 import type { QuestionRow } from '../api';
+import { parseCatalogCsv } from './catalogCsv';
+import { ensureUniqueQuestionId, suggestQuestionId } from './suggestId';
 
 export type CatalogImportPayload = {
   app?: string;
@@ -20,8 +22,8 @@ function normalizeRow(raw: unknown, index: number): QuestionRow {
   const difficulty = String(raw.difficulty ?? '').trim();
   const title = String(raw.title ?? '').trim();
   const answer = String(raw.answer ?? '').trim();
-  if (!id || !category || !difficulty || !title || !answer) {
-    throw new Error(`Вопрос #${index + 1} (${id || 'без id'}): нужны id, category, difficulty, title, answer`);
+  if (!category || !difficulty || !title || !answer) {
+    throw new Error(`Вопрос #${index + 1} (${id || 'без id'}): нужны category, difficulty, title, answer`);
   }
   const tags = Array.isArray(raw.tags)
     ? raw.tags.map((t) => String(t).trim()).filter(Boolean)
@@ -54,4 +56,29 @@ export function parseCatalogImportJson(text: string): QuestionRow[] {
     return (parsed.questions as unknown[]).map((item, i) => normalizeRow(item, i));
   }
   throw new Error('Ожидается массив вопросов или объект { "questions": [...] }');
+}
+
+function finalizeImportRows(rows: QuestionRow[]): QuestionRow[] {
+  const ids = new Set<string>();
+  return rows.map((raw, index) => {
+    let row = { ...raw, tags: [...raw.tags] };
+    if (!row.id.trim()) {
+      row.id = suggestQuestionId(row.category, row.subcategory ?? '', row.title);
+    }
+    row.id = ensureUniqueQuestionId(row.id, ids);
+    ids.add(row.id.toLowerCase());
+    if (!row.category || !row.difficulty || !row.title || !row.answer) {
+      throw new Error(`Вопрос #${index + 1}: нужны category, difficulty, title, answer`);
+    }
+    return row;
+  });
+}
+
+export function parseCatalogImportText(text: string, filename?: string): QuestionRow[] {
+  const name = filename?.toLowerCase() ?? '';
+  const trimmed = text.trim();
+  if (name.endsWith('.csv') || (!trimmed.startsWith('{') && !trimmed.startsWith('['))) {
+    return finalizeImportRows(parseCatalogCsv(text));
+  }
+  return finalizeImportRows(parseCatalogImportJson(text));
 }

@@ -1,4 +1,4 @@
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { useBackLayer, useBackNavigation } from '../context/BackNavigationContext';
 import { subcategoryLabel } from '../constants/categorySubcategories';
 import { FRAMEWORK_LABELS } from '../constants/frameworkSubcategories';
@@ -34,6 +34,7 @@ export function QuestionModal({
   hasNext,
 }: QuestionModalProps) {
   const { dismissTop } = useBackNavigation();
+  const closeRef = useRef<HTMLButtonElement>(null);
 
   useBackLayer(true, onClose);
 
@@ -55,6 +56,7 @@ export function QuestionModal({
       if (e.key === 'ArrowRight' && hasNext) onNext();
     };
     window.addEventListener('keydown', onKey);
+    closeRef.current?.focus({ preventScroll: true });
 
     return () => {
       html.style.overflow = prevHtmlOverflow;
@@ -72,7 +74,13 @@ export function QuestionModal({
         aria-labelledby="question-modal-title"
       >
         <header className="modal__head">
-          <button type="button" className="modal__close" onClick={handleClose} aria-label="Закрыть">
+          <button
+            ref={closeRef}
+            type="button"
+            className="modal__close"
+            onClick={handleClose}
+            aria-label="Закрыть"
+          >
             ×
           </button>
           <p className="modal__counter" aria-live="polite">

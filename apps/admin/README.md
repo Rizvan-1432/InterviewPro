@@ -13,6 +13,11 @@ npm run sync:admin-catalog
 npm run export:starter-json   # JSON для импорта в админке и docs/catalog
 ```
 
+## Импорт и экспорт
+
+- **Скачать JSON / CSV** — весь каталог из БД.
+- **Импорт JSON или CSV** — превью (создать / обновить / пропуск), предупреждения о дубликатах **title**, затем «Опубликовать в каталог».
+
 ## Первое наполнение БД
 
 1. Пустая БД: `npm run db:setup` — seed подставит **12 вопросов Vibe Coder** из `src/data/starterCatalog/`, если `src/data/questions.ts` пуст.

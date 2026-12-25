@@ -72,6 +72,14 @@ npm run dev:stack
 
 **Профиль → Облачный аккаунт**: регистрация по email и паролю (от 8 символов). Прогресс, имя, «Продолжить», статистика и дневная цель синхронизируются с API (`JWT_SECRET` в `apps/api/.env` локально, на Render — см. [DEPLOY_API_DB.md](docs/DEPLOY_API_DB.md)). Без входа всё по-прежнему хранится в браузере и в JSON-резервной копии.
 
+## Тесты
+
+```bash
+npm run test          # unit: spacedRepetition, studyDeck
+npm run test:e2e:install   # один раз: браузер Chromium
+npm run test:e2e      # e2e: категории → практика → оценка (поднимает dev-сервер)
+```
+
 ## Запуск по частям
 
 Только тренажёр (без БД; без API список вопросов будет пустым):

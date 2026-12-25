@@ -30,7 +30,10 @@
     "build:api": "npm run build -w @interviewpro/api",
     "build:api:render": "npm run build -w @interviewpro/api",
     "start:render": "node scripts/render-start.mjs",
-    "check": "npm run typecheck && npm run lint",
+    "check": "npm run typecheck && npm run lint && npm run test",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "test:e2e:install": "playwright install chromium",
     "preview": "vite preview",
     "icons": "python3 scripts/render-app-icon.py",
     "vercel:login": "vercel login",
@@ -48,6 +51,7 @@
     "@emnapi/core": "^1.11.3",
     "@emnapi/runtime": "^1.11.3",
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "1.55",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "^5.1.0",
@@ -60,6 +64,7 @@
     "typescript-eslint": "^8.74.0",
     "vercel": "^48.12.0",
     "vite": "^7.2.0",
-    "vite-plugin-pwa": "^2.0.0"
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^3.2.7"
   }
 }

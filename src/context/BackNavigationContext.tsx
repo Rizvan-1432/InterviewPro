@@ -17,9 +17,19 @@ type BackNavigationApi = {
 
 const BackNavigationContext = createContext<BackNavigationApi | null>(null);
 
+type BackLayerEntry = {
+  onBack: () => void;
+  returnFocus: HTMLElement | null;
+};
+
+function restoreFocus(el: HTMLElement | null) {
+  if (el?.isConnected) el.focus({ preventScroll: true });
+}
+
 export function BackNavigationProvider({ children }: { children: ReactNode }) {
-  const layersRef = useRef<Array<() => void>>([]);
+  const layersRef = useRef<BackLayerEntry[]>([]);
   const ignorePopRef = useRef(false);
+  const dismissFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     const url = window.location.href;
@@ -37,8 +47,9 @@ export function BackNavigationProvider({ children }: { children: ReactNode }) {
 
       const layers = layersRef.current;
       if (layers.length > 0) {
-        const handler = layers.pop();
-        handler?.();
+        const layer = layers.pop();
+        layer?.onBack();
+        restoreFocus(layer?.returnFocus ?? null);
         window.history.pushState({ ipGuard: true }, '', window.location.href);
         return;
       }
@@ -51,21 +62,32 @@ export function BackNavigationProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const register = useCallback((onBack: () => void) => {
-    layersRef.current.push(onBack);
+    const entry: BackLayerEntry = {
+      onBack,
+      returnFocus: document.activeElement instanceof HTMLElement ? document.activeElement : null,
+    };
+
+    layersRef.current.push(entry);
     window.history.pushState({ ipLayer: layersRef.current.length }, '', window.location.href);
 
     return () => {
-      const idx = layersRef.current.lastIndexOf(onBack);
+      const idx = layersRef.current.indexOf(entry);
       if (idx >= 0) layersRef.current.splice(idx, 1);
     };
   }, []);
 
   const dismissTop = useCallback(() => {
-    if (layersRef.current.length > 0) {
+    const layer = layersRef.current.at(-1);
+    if (layer) {
+      dismissFocusRef.current = layer.returnFocus;
       layersRef.current.pop();
     }
     ignorePopRef.current = true;
     window.history.back();
+    queueMicrotask(() => {
+      restoreFocus(dismissFocusRef.current);
+      dismissFocusRef.current = null;
+    });
   }, []);
 
   const value = useMemo(() => ({ register, dismissTop }), [dismissTop, register]);
