@@ -27,6 +27,24 @@ type StudyCardSessionProps = {
   sessionTitle?: string;
 };
 
+const GRADE_FEEDBACK: Record<
+  ReviewGrade,
+  { title: string; detail: string; positive: boolean }
+> = {
+  again: { title: 'Принято: не знаю', detail: 'Карточка вернётся в повтор сразу', positive: false },
+  hard: { title: 'Принято: сложно', detail: 'Повтор примерно через 1 день', positive: false },
+  good: {
+    title: 'Записано: знаю',
+    detail: 'Прогресс сохранён · следующий повтор через 2+ дня',
+    positive: true,
+  },
+  easy: {
+    title: 'Записано: легко',
+    detail: 'Отлично · увеличен интервал повтора',
+    positive: true,
+  },
+};
+
 const MODE_TITLE: Partial<Record<StudyModeId, string>> = {
   unlearned: 'Невыученные',
   learned: 'Выученные',
@@ -65,8 +83,18 @@ function CardBody({
 }: CardBodyProps) {
   const [reveal, setReveal] = useState(false);
   const [draft, setDraft] = useState('');
+  const [rating, setRating] = useState<ReviewGrade | null>(null);
 
   const openAnswer = useCallback(() => setReveal(true), []);
+
+  const submitGrade = useCallback(
+    (grade: ReviewGrade) => {
+      if (rating) return;
+      setRating(grade);
+      window.setTimeout(() => onRate(grade), 750);
+    },
+    [onRate, rating],
+  );
 
   const prepTimerOn = oralMode ? true : timerOn;
   const prepSeconds = oralMode ? oralPrepSeconds : timerSeconds;
@@ -138,6 +166,13 @@ function CardBody({
                 <p className="study-write-compare__text">{draft.trim()}</p>
               </div>
             ) : null}
+            {writeMode ? (
+              <p className="study-write-compare__hint">
+                Сравните черновик с эталоном — автоматической проверки нет, выберите честную самооценку
+                ниже.
+              </p>
+            ) : null}
+            <p className="study-card__a-label">Эталонный ответ</p>
             <AnswerContent text={item.answer} />
             <div className="tags">
               {item.tags.map((tag) => (
@@ -170,23 +205,52 @@ function CardBody({
           <button type="button" className="btn btn--primary btn--shine" onClick={openAnswer}>
             {oralMode ? 'Закончить ответ' : writeMode ? 'Сверить с эталоном' : 'Показать ответ'}
           </button>
+        ) : rating ? (
+          <div
+            className={
+              GRADE_FEEDBACK[rating].positive
+                ? 'study-rate-feedback study-rate-feedback--ok'
+                : 'study-rate-feedback'
+            }
+            role="status"
+            aria-live="polite"
+          >
+            <p className="study-rate-feedback__title">{GRADE_FEEDBACK[rating].title}</p>
+            <p className="study-rate-feedback__detail">{GRADE_FEEDBACK[rating].detail}</p>
+          </div>
         ) : (
           <>
             <p className="study-rate-hint">Самооценка — от этого зависит следующий повтор</p>
             <div className="study-rate-grid">
-              <button type="button" className="btn btn--ghost btn--ghost-inset" onClick={() => onRate('again')}>
+              <button
+                type="button"
+                className="btn btn--ghost btn--ghost-inset study-rate-btn"
+                onClick={() => submitGrade('again')}
+              >
                 Не знаю
                 <span className="study-rate-grid__hint">{formatIntervalHint(0)}</span>
               </button>
-              <button type="button" className="btn btn--ghost btn--ghost-inset" onClick={() => onRate('hard')}>
+              <button
+                type="button"
+                className="btn btn--ghost btn--ghost-inset study-rate-btn"
+                onClick={() => submitGrade('hard')}
+              >
                 Сложно
                 <span className="study-rate-grid__hint">+1 день</span>
               </button>
-              <button type="button" className="btn btn--primary btn--shine" onClick={() => onRate('good')}>
+              <button
+                type="button"
+                className="btn btn--ghost btn--ghost-inset study-rate-btn study-rate-btn--good"
+                onClick={() => submitGrade('good')}
+              >
                 Знаю
                 <span className="study-rate-grid__hint">+2+ дня</span>
               </button>
-              <button type="button" className="btn btn--primary btn--shine" onClick={() => onRate('easy')}>
+              <button
+                type="button"
+                className="btn btn--ghost btn--ghost-inset study-rate-btn study-rate-btn--good"
+                onClick={() => submitGrade('easy')}
+              >
                 Легко
                 <span className="study-rate-grid__hint">+4+ дня</span>
               </button>

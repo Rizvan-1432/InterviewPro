@@ -2799,6 +2799,60 @@ select {
   line-height: 1.45;
 }
 
+.study-write-compare__hint {
+  margin: 0 0 12px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.study-card__a-label {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.study-rate-btn--good {
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+}
+
+.study-rate-feedback {
+  padding: 16px;
+  border-radius: 14px;
+  text-align: center;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.study-rate-feedback--ok {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+}
+
+.study-rate-feedback__title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.study-rate-feedback__detail {
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.study-rate-feedback--ok .study-rate-feedback__title {
+  color: var(--accent);
+}
+
+.study-rate-feedback--ok .study-rate-feedback__title::before {
+  content: '✓ ';
+}
+
 .exam-result {
   display: grid;
   gap: 12px;
