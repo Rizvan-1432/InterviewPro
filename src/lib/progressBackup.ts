@@ -38,6 +38,10 @@ function normalizeCard(raw: unknown): ProgressMap[string] | null {
     nextReviewAt: typeof p.nextReviewAt === 'number' ? p.nextReviewAt : null,
     lapses: typeof p.lapses === 'number' ? Math.max(0, p.lapses) : 0,
     lastReviewedAt: typeof p.lastReviewedAt === 'number' ? p.lastReviewedAt : null,
+    lastGrade:
+      p.lastGrade === 'again' || p.lastGrade === 'hard' || p.lastGrade === 'good' || p.lastGrade === 'easy'
+        ? p.lastGrade
+        : null,
   };
 }
 

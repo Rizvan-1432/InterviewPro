@@ -1,5 +1,6 @@
 import type { QuestionRow } from '../api';
 import { parseCatalogCsv } from './catalogCsv';
+import { formatValidationIssues, validateCatalogRows } from './catalogValidate';
 import { ensureUniqueQuestionId, suggestQuestionId } from './suggestId';
 
 export type CatalogImportPayload = {
@@ -74,11 +75,20 @@ function finalizeImportRows(rows: QuestionRow[]): QuestionRow[] {
   });
 }
 
+export function assertCatalogRowsValid(rows: QuestionRow[]): void {
+  const issues = validateCatalogRows(rows);
+  if (issues.length > 0) {
+    throw new Error(`Импорт отклонён: вопросы должны быть строго в существующих категориях.\n${formatValidationIssues(issues)}`);
+  }
+}
+
 export function parseCatalogImportText(text: string, filename?: string): QuestionRow[] {
   const name = filename?.toLowerCase() ?? '';
   const trimmed = text.trim();
-  if (name.endsWith('.csv') || (!trimmed.startsWith('{') && !trimmed.startsWith('['))) {
-    return finalizeImportRows(parseCatalogCsv(text));
-  }
-  return finalizeImportRows(parseCatalogImportJson(text));
+  const rows =
+    name.endsWith('.csv') || (!trimmed.startsWith('{') && !trimmed.startsWith('['))
+      ? finalizeImportRows(parseCatalogCsv(text))
+      : finalizeImportRows(parseCatalogImportJson(text));
+  assertCatalogRowsValid(rows);
+  return rows;
 }

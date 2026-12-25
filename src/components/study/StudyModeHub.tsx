@@ -14,6 +14,7 @@ export type ModeCounts = {
   due: number;
   favorites: number;
   weak: number;
+  mistakes: number;
   total: number;
 };
 
@@ -27,6 +28,7 @@ type StudyModeHubProps = {
   examDifficulty: ExamDifficultyFilter;
   examWholeTimerOn: boolean;
   examWholeMinutes: number;
+  examQuestionSeconds: number;
   examPool: number;
   oralPrepSeconds: number;
   onOralPrepSecondsChange: (value: number) => void;
@@ -37,6 +39,7 @@ type StudyModeHubProps = {
   onExamDifficultyChange: (value: ExamDifficultyFilter) => void;
   onExamWholeTimerOnChange: (value: boolean) => void;
   onExamWholeMinutesChange: (value: number) => void;
+  onExamQuestionSecondsChange: (value: number) => void;
   onStart: (mode: StudyModeId) => void;
 };
 
@@ -83,6 +86,12 @@ const MODES: {
     countKey: 'weak',
   },
   {
+    id: 'mistakes',
+    title: 'Повторить сложные вопросы',
+    text: 'Карточки, где были промахи или оценка «сложно».',
+    countKey: 'mistakes',
+  },
+  {
     id: 'write',
     title: 'Напиши / ответь вслух',
     text: 'Сначала свой ответ, потом сверка и самооценка.',
@@ -109,6 +118,7 @@ export function StudyModeHub({
   examDifficulty,
   examWholeTimerOn,
   examWholeMinutes,
+  examQuestionSeconds,
   examPool,
   oralPrepSeconds,
   onOralPrepSecondsChange,
@@ -119,6 +129,7 @@ export function StudyModeHub({
   onExamDifficultyChange,
   onExamWholeTimerOnChange,
   onExamWholeMinutesChange,
+  onExamQuestionSecondsChange,
   onStart,
 }: StudyModeHubProps) {
   return (
@@ -204,6 +215,19 @@ export function StudyModeHub({
               <option value="all">Все уровни</option>
               <option value="middle_plus">Middle+</option>
               <option value="senior">Senior</option>
+            </select>
+          </label>
+          <label className="study-hub__field">
+            Таймер на вопрос
+            <select
+              value={examQuestionSeconds}
+              onChange={(e) => onExamQuestionSecondsChange(Number(e.target.value))}
+              disabled={examWholeTimerOn}
+            >
+              <option value={0}>Без таймера</option>
+              <option value={60}>60 сек</option>
+              <option value={90}>90 сек</option>
+              <option value={120}>120 сек</option>
             </select>
           </label>
         </div>

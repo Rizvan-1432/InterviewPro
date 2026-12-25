@@ -15,6 +15,10 @@ function normalizeCard(raw: Partial<CardProgress> | undefined): CardProgress {
     nextReviewAt: typeof raw?.nextReviewAt === 'number' ? raw.nextReviewAt : null,
     lapses: typeof raw?.lapses === 'number' ? Math.max(0, raw.lapses) : 0,
     lastReviewedAt: typeof raw?.lastReviewedAt === 'number' ? raw.lastReviewedAt : null,
+    lastGrade:
+      raw?.lastGrade === 'again' || raw?.lastGrade === 'hard' || raw?.lastGrade === 'good' || raw?.lastGrade === 'easy'
+        ? raw.lastGrade
+        : null,
   };
 }
 

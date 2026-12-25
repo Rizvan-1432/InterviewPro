@@ -28,6 +28,8 @@ export function CatalogImportPreview({ plan, onCancel, onConfirm, busy }: Props)
               <tr>
                 <th>Действие</th>
                 <th>id</th>
+                <th>категория</th>
+                <th>уровень</th>
                 <th>title</th>
                 <th>title / дубли</th>
               </tr>
@@ -41,6 +43,8 @@ export function CatalogImportPreview({ plan, onCancel, onConfirm, busy }: Props)
                   <td>
                     <code>{entry.row.id}</code>
                   </td>
+                  <td>{entry.row.category}</td>
+                  <td>{entry.row.difficulty}</td>
                   <td>{entry.row.title}</td>
                   <td>
                     {entry.titleWarnings.length ? (

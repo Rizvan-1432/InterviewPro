@@ -1,6 +1,5 @@
 import { IsArray, IsIn, IsOptional, IsString, Matches, MinLength } from 'class-validator';
-
-const DIFFICULTIES = ['junior', 'middle', 'senior'] as const;
+import { ALLOWED_CATEGORIES, ALLOWED_DIFFICULTIES } from '../allowed-catalog';
 
 export class CreateQuestionDto {
   @IsString()
@@ -8,8 +7,8 @@ export class CreateQuestionDto {
   id!: string;
 
   @IsString()
-  @MinLength(2)
-  category!: string;
+  @IsIn(ALLOWED_CATEGORIES)
+  category!: (typeof ALLOWED_CATEGORIES)[number];
 
   @IsOptional()
   @IsString()
@@ -19,8 +18,8 @@ export class CreateQuestionDto {
   @IsString()
   framework?: string;
 
-  @IsIn(DIFFICULTIES)
-  difficulty!: (typeof DIFFICULTIES)[number];
+  @IsIn(ALLOWED_DIFFICULTIES)
+  difficulty!: (typeof ALLOWED_DIFFICULTIES)[number];
 
   @IsString()
   @MinLength(3)

@@ -7,6 +7,8 @@ import { CATEGORY_LABELS } from '@ip/types';
 import type { QuestionRow } from '../api';
 import { ensureUniqueQuestionId, suggestQuestionId } from '../lib/suggestId';
 import { FilterSelect } from './FilterSelect';
+import { AnswerPreview } from './AnswerPreview';
+import { validateCatalogRow } from '../lib/catalogValidate';
 
 type QuestionEditorProps = {
   form: QuestionRow;
@@ -53,7 +55,9 @@ export function QuestionEditor({
   const validate = (): string | null => {
     if (!form.title.trim()) return 'Укажите заголовок';
     if (!form.answer.trim()) return 'Укажите ответ';
-    if (!CATEGORY_ORDER.includes(category)) return 'Неверная категория';
+    if (!CATEGORY_ORDER.includes(category)) return 'Выберите категорию из списка приложения';
+    const issues = validateCatalogRow(form, 0);
+    if (issues.length > 0) return issues[0].message;
     return null;
   };
 
@@ -165,6 +169,9 @@ export function QuestionEditor({
             value={form.answer}
             onChange={(e) => onChange({ ...form, answer: e.target.value })}
           />
+        </div>
+        <div className="field field--full">
+          <AnswerPreview title={form.title} answer={form.answer} />
         </div>
         <div className="field field--full">
           <label htmlFor="q-tags">Теги (через запятую)</label>

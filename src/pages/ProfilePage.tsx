@@ -22,6 +22,7 @@ import { ProfileAccountPanel } from '../components/ProfileAccountPanel';
 import { getAdminPanelUrl, openAdminPanel } from '../lib/adminUrl';
 import { CATEGORY_LABELS } from '../types';
 import { ruCount, ruQuestions } from '../utils/ruPlural';
+import { computeCategoryPerformance } from '../lib/categoryPerformance';
 
 export type ProfileAccountSyncProps = {
   syncStatus: string | null;
@@ -40,6 +41,7 @@ type ProfilePageProps = {
   onClear: () => void;
   onRestoreBackup: (backup: ProgressBackupV1) => void;
   accountSync: ProfileAccountSyncProps;
+  onRepeatMistakes: () => void;
 };
 
 function initialsFromName(name: string): string {
@@ -60,6 +62,7 @@ export function ProfilePage({
   onClear,
   onRestoreBackup,
   accountSync,
+  onRepeatMistakes,
 }: ProfilePageProps) {
   const [updateMsg, setUpdateMsg] = useState<string | null>(null);
   const [backupMsg, setBackupMsg] = useState<string | null>(null);
@@ -99,6 +102,11 @@ export function ProfilePage({
   );
 
   const progressEntries = countProgressEntries(progress);
+  const categoryPerformance = useMemo(
+    () => computeCategoryPerformance(questions, progress),
+    [progress, questions],
+  );
+  const weakCount = categoryPerformance.reduce((sum, row) => sum + row.weakQuestionIds.length, 0);
 
   const onExportBackup = () => {
     setBackupMsg(null);
@@ -213,6 +221,45 @@ export function ProfilePage({
       <DailyGoalSettings onChange={() => setGoalTick((t) => t + 1)} />
 
       <StudyStatsPanel stats={studyStats} variant="profile" />
+
+      <section className="profile-weak panel" aria-labelledby="profile-weak-title">
+        <h2 id="profile-weak-title" className="section-title">
+          Слабые места по категориям
+        </h2>
+        <p className="profile-weak__hint">
+          Считаем промахи и оценки «сложно» по уже разобранным карточкам. Точность — доля уверенных ответов.
+        </p>
+        <ul className="progress-list progress-list--cards">
+          {categoryPerformance.map((row) => (
+            <li key={row.id} className="progress-row-card">
+              <span className="progress-row-card__body">
+                <span className="progress-row-card__head">
+                  <span>{row.label}</span>
+                  <span className="progress-row-card__nums">
+                    {row.reviewed === 0 ? 'ещё нет оценок' : `${row.accuracy}% · промахов ${row.misses}`}
+                  </span>
+                </span>
+                <span className="progress-bar progress-bar--thin">
+                  <span className="progress-bar__fill" style={{ width: `${row.accuracy}%` }} />
+                </span>
+              </span>
+            </li>
+          ))}
+        </ul>
+        <button
+          type="button"
+          className="btn btn--primary"
+          disabled={weakCount === 0}
+          onClick={onRepeatMistakes}
+        >
+          Повторить сложные вопросы
+        </button>
+        {weakCount === 0 ? (
+          <p className="profile-weak__hint">Пока нет сложных вопросов — сначала оцените несколько карточек.</p>
+        ) : (
+          <p className="profile-weak__hint">В повторе: {ruQuestions(weakCount)}.</p>
+        )}
+      </section>
 
       <section className="profile-cats" aria-labelledby="profile-cats-title">
         <h2 id="profile-cats-title" className="section-title section-title--home">

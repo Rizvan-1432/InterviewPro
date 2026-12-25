@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { fetchOAuthProviders, oauthStartUrl, type OAuthProviders } from '../lib/authApi';
 
 type Props = {
   syncStatus: string | null;
@@ -29,6 +30,14 @@ export function ProfileAccountPanel({
   const [formError, setFormError] = useState<string | null>(null);
   const [emailError, setEmailError] = useState<string | null>(null);
   const [passwordError, setPasswordError] = useState<string | null>(null);
+  const [providers, setProviders] = useState<OAuthProviders>({ google: false, github: false });
+  const [oauthHint] = useState<string | null>(() =>
+    typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('oauth_error'),
+  );
+
+  useEffect(() => {
+    void fetchOAuthProviders().then(setProviders);
+  }, []);
 
   if (!apiAvailable) {
     return (
@@ -143,6 +152,43 @@ export function ProfileAccountPanel({
         Вход по email — прогресс синхронизируется между телефоном и компьютером. Без аккаунта данные остаются только в
         браузере (можно скачать JSON ниже).
       </p>
+      {providers.google || providers.github ? (
+        <div className="profile-oauth">
+          {providers.google ? (
+            <button
+              type="button"
+              className="btn btn--ghost btn--ghost-inset"
+              onClick={() => {
+                const url = oauthStartUrl('google');
+                if (url) window.location.href = url;
+              }}
+            >
+              Войти через Google
+            </button>
+          ) : null}
+          {providers.github ? (
+            <button
+              type="button"
+              className="btn btn--ghost btn--ghost-inset"
+              onClick={() => {
+                const url = oauthStartUrl('github');
+                if (url) window.location.href = url;
+              }}
+            >
+              Войти через GitHub
+            </button>
+          ) : null}
+        </div>
+      ) : (
+        <p className="profile-oauth__hint">
+          Вход через Google и GitHub появится, когда на сервере зададут ключи OAuth. Пока можно войти по email.
+        </p>
+      )}
+      {oauthHint ? (
+        <p className="profile-account__error" role="alert">
+          {oauthHint}
+        </p>
+      ) : null}
       <div className="profile-account__tabs" role="tablist">
         <button
           type="button"

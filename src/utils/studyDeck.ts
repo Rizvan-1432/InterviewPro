@@ -5,6 +5,7 @@ import type { StudyDeckScope } from '../types/studyLaunch';
 import { CATEGORY_LABELS, type CategoryId } from '../types';
 import { sortQuestionsByLearningPath } from './questionOrder';
 import { isDue } from './spacedRepetition';
+import { collectWeakQuestionIds } from '../lib/categoryPerformance';
 
 export function filterQuestionsByScope(questions: Question[], scope: StudyDeckScope): Question[] {
   return questions.filter((q) => {
@@ -150,6 +151,11 @@ export function buildStudyDeck(
 
   if (mode === 'favorites') {
     return sortQuestionsByLearningPath(catalog.filter((q) => progressOf(progress, q.id)?.favorite));
+  }
+
+  if (mode === 'mistakes') {
+    const weakIds = new Set(collectWeakQuestionIds(catalog, progress));
+    return shuffle(catalog.filter((q) => weakIds.has(q.id)));
   }
 
   if (mode === 'weak') {

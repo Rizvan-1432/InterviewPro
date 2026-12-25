@@ -15,7 +15,7 @@ export function QuestionsGate({ children, onOpenProfile }: QuestionsGateProps) {
       <div className="empty-panel empty-panel--screen">
         <p className="empty-panel__title">Загрузка каталога…</p>
         <p className="empty-panel__text">
-          Подключаемся к API. Если сеть пропадёт, покажем последнюю сохранённую копию вопросов.
+          Подключаемся к API. Если сервер на Render спал, первый ответ может занять несколько секунд.
         </p>
       </div>
     );

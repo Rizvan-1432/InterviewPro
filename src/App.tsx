@@ -24,6 +24,8 @@ import { LearnedPage } from './pages/LearnedPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { StudyPage } from './pages/StudyPage';
 import { PwaUpdatePrompt } from './components/PwaUpdatePrompt';
+import { ApiWakeBanner } from './components/ApiWakeBanner';
+import { Analytics } from '@vercel/analytics/react';
 import type { StudyDeckScope, StudyLaunchConfig } from './types/studyLaunch';
 import type { StudyModeId } from './types/progress';
 
@@ -152,6 +154,7 @@ function AppShell() {
 
   return (
       <div className="shell">
+        <ApiWakeBanner />
         <QuestionsGate onOpenProfile={() => onTabChange('profile')}>
           <div className="app">
             {tab === 'home' ? (
@@ -216,12 +219,14 @@ function AppShell() {
                   onPushNow: () => void pushNow(),
                   onPullFromServer: () => void pullFromServer(),
                 }}
+                onRepeatMistakes={() => goStudy('mistakes')}
               />
             ) : null}
           </div>
         </QuestionsGate>
         <BottomNav active={tab} onChange={onTabChange} />
         <PwaUpdatePrompt />
+        <Analytics />
       </div>
   );
 }

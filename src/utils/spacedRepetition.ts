@@ -20,6 +20,7 @@ export function applyReviewGrade(prev: CardProgress | undefined, grade: ReviewGr
       nextReviewAt: now,
       lapses: base.lapses + 1,
       lastReviewedAt: now,
+      lastGrade: grade,
     };
   }
 
@@ -31,6 +32,7 @@ export function applyReviewGrade(prev: CardProgress | undefined, grade: ReviewGr
       intervalDays: nextDays,
       nextReviewAt: dayOffset(nextDays, now),
       lastReviewedAt: now,
+      lastGrade: grade,
     };
   }
 
@@ -42,6 +44,7 @@ export function applyReviewGrade(prev: CardProgress | undefined, grade: ReviewGr
       intervalDays: nextDays,
       nextReviewAt: dayOffset(nextDays, now),
       lastReviewedAt: now,
+      lastGrade: grade,
     };
   }
 
@@ -53,6 +56,7 @@ export function applyReviewGrade(prev: CardProgress | undefined, grade: ReviewGr
     intervalDays: nextDays,
     nextReviewAt: dayOffset(nextDays, now),
     lastReviewedAt: now,
+    lastGrade: grade,
   };
 }
 

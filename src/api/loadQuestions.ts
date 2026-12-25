@@ -1,5 +1,6 @@
 import { QUESTIONS as STATIC_QUESTIONS } from '../data/questions';
 import { resolveApiBase } from '../lib/apiBase';
+import { apiFetch } from '../lib/apiFetch';
 import { readQuestionsCache, writeQuestionsCache } from '../lib/questionsCache';
 import type { Question } from '../types';
 
@@ -43,7 +44,7 @@ export async function loadQuestions(): Promise<LoadQuestionsResult> {
   const base = resolveApiBase();
   if (base) {
     try {
-      const res = await fetch(`${base}/questions`);
+      const res = await apiFetch(`${base}/questions`);
       if (res.ok) {
         const raw = (await res.json()) as Array<Question & { createdAt?: string }>;
         const items = mapApiQuestions(raw);

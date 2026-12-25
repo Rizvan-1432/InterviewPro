@@ -98,9 +98,9 @@ export function QuestionModal({
             ) : null}
             <span className="pill pill--muted">{DIFFICULTY_LABELS[question.difficulty]}</span>
           </div>
-          <h2 id="question-modal-title" className="modal__title">
-            {question.title}
-          </h2>
+          <div id="question-modal-title" className="modal__title">
+            <AnswerContent text={question.title} />
+          </div>
         </header>
 
         <div className="modal__body" key={question.id}>
