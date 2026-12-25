@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useScrollToTop } from '../lib/scrollAppToTop';
 import { PageHeader } from '../components/PageHeader';
 import { Screen } from '../components/Screen';
 import { useQuestions } from '../hooks/useQuestionsCatalog';
@@ -21,6 +22,8 @@ export function LearnedPage({
 }: LearnedPageProps) {
   const questions = useQuestions();
   const [tab, setTab] = useState<LearnedTab>('known');
+
+  useScrollToTop([tab]);
 
   const knownItems = useMemo(
     () => questions.filter((q) => known.has(q.id)),

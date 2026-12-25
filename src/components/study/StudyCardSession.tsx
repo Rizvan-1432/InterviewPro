@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import { useScrollToTop } from '../../lib/scrollAppToTop';
 import type { Question } from '../../types';
 import type { ReviewGrade, StudyModeId } from '../../types/progress';
 import { CATEGORY_LABELS, DIFFICULTY_LABELS } from '../../types';
@@ -190,6 +191,8 @@ export function StudyCardSession({
   const safeIndex = deck.length ? Math.min(index, deck.length - 1) : 0;
   const item = deck[safeIndex];
   const progressPct = deck.length ? Math.round(((safeIndex + 1) / deck.length) * 100) : 0;
+
+  useScrollToTop([safeIndex]);
 
   function goNext() {
     if (safeIndex >= deck.length - 1) {

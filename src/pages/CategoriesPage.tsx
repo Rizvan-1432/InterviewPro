@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
+import { useScrollToTop } from '../lib/scrollAppToTop';
 import { useBackLayer, useBackNavigation } from '../context/BackNavigationContext';
 import {
   CATEGORY_GROUP,
@@ -76,6 +77,8 @@ export function CategoriesPage({
   const [frameworkSub, setFrameworkSub] = useState<FrameworkId | null>(null);
 
   const navDepth = frameworkSub ? 3 : selectedSub ? 2 : selected ? 1 : 0;
+
+  useScrollToTop([selected, selectedSub, frameworkSub]);
 
   const stepBack = useCallback(() => {
     if (frameworkSub) {

@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
+import { useScrollToTop } from '../../lib/scrollAppToTop';
 import type { Question } from '../../types';
 import type { ReviewGrade } from '../../types/progress';
 import { CATEGORY_LABELS, DIFFICULTY_LABELS } from '../../types';
@@ -113,6 +114,8 @@ export function ExamSession({ deck, timerOn, timerSeconds, onRate, onExit }: Exa
   const [results, setResults] = useState<ExamResult[]>([]);
   const finished = results.length >= deck.length && deck.length > 0;
   const item = deck[index];
+
+  useScrollToTop([index, finished]);
 
   const score = useMemo(() => {
     if (!results.length) return 0;

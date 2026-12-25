@@ -1,4 +1,5 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { scrollAppToTop } from './lib/scrollAppToTop';
 import { BackNavigationProvider, useBackLayer } from './context/BackNavigationContext';
 import { BottomNav, type AppTab } from './components/BottomNav';
 import { QuestionsGate } from './components/QuestionsGate';
@@ -31,6 +32,14 @@ function AppShell() {
 
   const clearStudyLaunch = useCallback(() => setStudyLaunchMode(null), []);
 
+  useEffect(() => {
+    scrollAppToTop();
+  }, [tab]);
+
+  const onTabChange = useCallback((next: AppTab) => {
+    setTab(next);
+  }, []);
+
   return (
       <div className="shell">
         <QuestionsGate>
@@ -40,7 +49,7 @@ function AppShell() {
                 displayName={displayName}
                 known={known}
                 progress={progress}
-                onGoTab={setTab}
+                onGoTab={onTabChange}
                 onGoStudy={goStudy}
               />
             ) : null}
@@ -83,7 +92,7 @@ function AppShell() {
             ) : null}
           </div>
         </QuestionsGate>
-        <BottomNav active={tab} onChange={setTab} />
+        <BottomNav active={tab} onChange={onTabChange} />
         <PwaUpdatePrompt />
       </div>
   );

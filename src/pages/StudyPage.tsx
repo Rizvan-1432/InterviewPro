@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useScrollToTop } from '../lib/scrollAppToTop';
 import { ExamSession } from '../components/study/ExamSession';
 import { StudyCardSession } from '../components/study/StudyCardSession';
 import { StudyModeHub } from '../components/study/StudyModeHub';
@@ -48,6 +49,8 @@ export function StudyPage({
   const [sessionKey, setSessionKey] = useState(0);
 
   const weakTopics = useMemo(() => computeWeakTopics(questions, progress, 3), [questions, progress]);
+
+  useScrollToTop([session?.mode ?? 'hub', sessionKey]);
 
   const counts = useMemo(() => {
     const learned = questions.filter((q) => Boolean(progress[q.id]?.known)).length;
