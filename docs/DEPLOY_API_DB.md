@@ -35,6 +35,7 @@
 | `DATABASE_URL` | Уже от базы (не трогать) |
 | `ADMIN_API_KEY` | Свой секрет, напр. `openssl rand -hex 32` — **тот же** вводите в админке |
 | `CORS_ORIGINS` | `https://interviewpro-gamma.vercel.app` (через запятую, если несколько доменов) |
+| `JWT_SECRET` | Свой секрет для входа учеников (`openssl rand -hex 32`). В Blueprint может сгенерироваться автоматически |
 
 Для проверки можно временно:  
 `ADMIN_API_KEY=change-me-local-admin-key` — **только не для публичного продакшена**.

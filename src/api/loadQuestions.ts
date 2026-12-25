@@ -1,4 +1,5 @@
 import { QUESTIONS as STATIC_QUESTIONS } from '../data/questions';
+import { resolveApiBase } from '../lib/apiBase';
 import { readQuestionsCache, writeQuestionsCache } from '../lib/questionsCache';
 import type { Question } from '../types';
 
@@ -11,16 +12,6 @@ export type LoadQuestionsResult = {
   fromCache?: boolean;
   networkError?: boolean;
 };
-
-function resolveApiBase(): string | null {
-  const env = import.meta.env.VITE_API_URL?.trim();
-  if (import.meta.env.DEV) {
-    if (!env || env === 'http://localhost:3000') return '/api';
-    return env.replace(/\/$/, '');
-  }
-  if (!env) return null;
-  return env.replace(/\/$/, '');
-}
 
 function mapApiQuestions(raw: Array<Question & { createdAt?: string }>): Question[] {
   return raw.map((q) => ({

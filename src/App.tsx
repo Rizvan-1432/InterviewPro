@@ -12,7 +12,9 @@ import { useQuestions } from './hooks/useQuestionsCatalog';
 import { BackNavigationProvider, useBackLayer } from './context/BackNavigationContext';
 import { BottomNav, type AppTab } from './components/BottomNav';
 import { QuestionsGate } from './components/QuestionsGate';
+import { AuthProvider } from './context/AuthContext';
 import { QuestionsProvider } from './context/QuestionsContext';
+import { useProgressCloudSync } from './hooks/useProgressCloudSync';
 import { useProgress } from './hooks/useProgress';
 import { useProfile } from './hooks/useProfile';
 import { CategoriesPage } from './pages/CategoriesPage';
@@ -98,6 +100,14 @@ function AppShell() {
     [commitName, replaceProgress, setName],
   );
 
+  const { syncStatus, syncing, pushNow, pullFromServer } = useProgressCloudSync({
+    progress,
+    profileName: name,
+    onRestoreBackup: handleRestoreBackup,
+    setName,
+    commitName,
+  });
+
   useEffect(() => {
     scrollAppToTop();
   }, [tab]);
@@ -166,6 +176,12 @@ function AppShell() {
                 known={known}
                 onClear={handleClearProgress}
                 onRestoreBackup={handleRestoreBackup}
+                accountSync={{
+                  syncStatus,
+                  syncing,
+                  onPushNow: () => void pushNow(),
+                  onPullFromServer: () => void pullFromServer(),
+                }}
               />
             ) : null}
           </div>
@@ -178,10 +194,12 @@ function AppShell() {
 
 export default function App() {
   return (
-    <QuestionsProvider>
-      <BackNavigationProvider>
-        <AppShell />
-      </BackNavigationProvider>
-    </QuestionsProvider>
+    <AuthProvider>
+      <QuestionsProvider>
+        <BackNavigationProvider>
+          <AppShell />
+        </BackNavigationProvider>
+      </QuestionsProvider>
+    </AuthProvider>
   );
 }

@@ -1463,6 +1463,82 @@ select {
   flex-shrink: 0;
 }
 
+.profile-account__hint {
+  margin: 0 0 14px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted-deep);
+}
+
+.profile-account__email {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 600;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.profile-account__badge {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  color: var(--accent);
+}
+
+.profile-account__tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.profile-account__tab {
+  flex: 1;
+  min-height: 40px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--muted);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.profile-account__tab--active {
+  color: var(--text);
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface-2));
+}
+
+.profile-account__form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.profile-account__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.profile-account__status {
+  margin: 12px 0 0;
+  font-size: 14px;
+  color: var(--muted-deep);
+}
+
+.profile-account__error {
+  margin: 0;
+  font-size: 14px;
+  color: var(--danger);
+}
+
 .profile-backup__hint {
   margin: 0 0 14px;
   font-size: 14px;

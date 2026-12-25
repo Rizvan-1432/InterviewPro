@@ -34,3 +34,5 @@ services:
         value: change-me-local-admin-key
       - key: CORS_ORIGINS
         value: https://interviewpro-gamma.vercel.app
+      - key: JWT_SECRET
+        generateValue: true

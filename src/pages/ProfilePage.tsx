@@ -18,8 +18,16 @@ import { StudyStatsPanel } from '../components/StudyStatsPanel';
 import { describeCatalogForProfile } from '../lib/catalogStatus';
 import { computeStudyStats } from '../lib/practiceStats';
 import { countDue } from '../utils/studyDeck';
+import { ProfileAccountPanel } from '../components/ProfileAccountPanel';
 import { getAdminPanelUrl, openAdminPanel } from '../lib/adminUrl';
 import { CATEGORY_LABELS } from '../types';
+
+export type ProfileAccountSyncProps = {
+  syncStatus: string | null;
+  syncing: boolean;
+  onPushNow: () => void;
+  onPullFromServer: () => void;
+};
 
 type ProfilePageProps = {
   name: string;
@@ -30,6 +38,7 @@ type ProfilePageProps = {
   known: Set<string>;
   onClear: () => void;
   onRestoreBackup: (backup: ProgressBackupV1) => void;
+  accountSync: ProfileAccountSyncProps;
 };
 
 function initialsFromName(name: string): string {
@@ -49,6 +58,7 @@ export function ProfilePage({
   progress,
   onClear,
   onRestoreBackup,
+  accountSync,
 }: ProfilePageProps) {
   const [updateMsg, setUpdateMsg] = useState<string | null>(null);
   const [backupMsg, setBackupMsg] = useState<string | null>(null);
@@ -190,6 +200,14 @@ export function ProfilePage({
           </div>
         </div>
       </section>
+
+      <ProfileAccountPanel
+        defaultDisplayName={displayName}
+        syncStatus={accountSync.syncStatus}
+        syncing={accountSync.syncing}
+        onPushNow={accountSync.onPushNow}
+        onPullFromServer={accountSync.onPullFromServer}
+      />
 
       <DailyGoalSettings onChange={() => setGoalTick((t) => t + 1)} />
 
