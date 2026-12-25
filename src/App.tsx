@@ -5,6 +5,7 @@ import {
   pickHomeContinue,
   type StudyContinueSnapshot,
 } from './lib/continueLearning';
+import { clearPracticeStats } from './lib/practiceStats';
 import { applyProgressBackupSideEffects, type ProgressBackupV1 } from './lib/progressBackup';
 import { scrollAppToTop } from './lib/scrollAppToTop';
 import { useQuestions } from './hooks/useQuestionsCatalog';
@@ -79,6 +80,7 @@ function AppShell() {
 
   const handleClearProgress = useCallback(() => {
     clear();
+    clearPracticeStats();
     clearAllContinueLearning();
     setContinueTick((t) => t + 1);
   }, [clear]);

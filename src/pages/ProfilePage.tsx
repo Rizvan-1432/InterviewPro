@@ -13,7 +13,10 @@ import { PageHeader } from '../components/PageHeader';
 import { Screen } from '../components/Screen';
 import { CATEGORY_SHORT, categoryIdsOrdered } from '../constants/categories';
 import { useQuestions, useQuestionsCatalog, useReloadQuestions } from '../hooks/useQuestionsCatalog';
+import { StudyStatsPanel } from '../components/StudyStatsPanel';
 import { describeCatalogForProfile } from '../lib/catalogStatus';
+import { computeStudyStats } from '../lib/practiceStats';
+import { countDue } from '../utils/studyDeck';
 import { getAdminPanelUrl, openAdminPanel } from '../lib/adminUrl';
 import { CATEGORY_LABELS } from '../types';
 
@@ -76,6 +79,11 @@ export function ProfilePage({
   const total = questions.length;
   const learned = known.size;
   const percent = total ? Math.round((learned / total) * 100) : 0;
+  const dueCount = useMemo(() => countDue(questions, progress), [questions, progress]);
+  const studyStats = useMemo(
+    () => computeStudyStats(questions, progress, dueCount),
+    [dueCount, progress, questions],
+  );
 
   const progressEntries = countProgressEntries(progress);
 
@@ -180,6 +188,8 @@ export function ProfilePage({
           </div>
         </div>
       </section>
+
+      <StudyStatsPanel stats={studyStats} variant="profile" />
 
       <section className="profile-cats" aria-labelledby="profile-cats-title">
         <h2 id="profile-cats-title" className="section-title section-title--home">

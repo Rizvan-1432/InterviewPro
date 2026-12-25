@@ -11,6 +11,8 @@ import type {
   StudyContinueSnapshot,
 } from '../lib/continueLearning';
 import type { ProgressMap, StudyModeId } from '../types/progress';
+import { StudyStatsPanel } from '../components/StudyStatsPanel';
+import { computeStudyStats } from '../lib/practiceStats';
 import { computeWeakTopics, countDue } from '../utils/studyDeck';
 
 type HomePageProps = {
@@ -50,6 +52,10 @@ export function HomePage({
   const left = total - learned;
   const categoryCount = categoryIdsOrdered().length;
   const dueCount = useMemo(() => countDue(questions, progress), [questions, progress]);
+  const studyStats = useMemo(
+    () => computeStudyStats(questions, progress, dueCount),
+    [dueCount, progress, questions],
+  );
   const weakTopics = useMemo(() => computeWeakTopics(questions, progress, 3), [questions, progress]);
 
   const focus = useMemo(() => {
@@ -169,6 +175,8 @@ export function HomePage({
           </button>
         </div>
       </section>
+
+      <StudyStatsPanel stats={studyStats} variant="home" />
 
       {focus.length > 0 ? (
         <section className="home-focus" aria-labelledby="home-focus-title">

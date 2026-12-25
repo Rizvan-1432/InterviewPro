@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { CardProgress, ProgressMap, ReviewGrade } from '../types/progress';
 import { DEFAULT_CARD_PROGRESS } from '../types/progress';
+import { recordPracticeReview } from '../lib/practiceStats';
 import { applyReviewGrade } from '../utils/spacedRepetition';
 
 const PROGRESS_KEY = 'it-interview.progress';
@@ -119,6 +120,7 @@ export function useProgress() {
   }, []);
 
   const rate = useCallback((id: string, grade: ReviewGrade) => {
+    recordPracticeReview(grade);
     setProgress((prev) => ({
       ...prev,
       [id]: applyReviewGrade(prev[id], grade),
