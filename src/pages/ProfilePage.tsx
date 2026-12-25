@@ -13,6 +13,7 @@ import { PageHeader } from '../components/PageHeader';
 import { Screen } from '../components/Screen';
 import { CATEGORY_SHORT, categoryIdsOrdered } from '../constants/categories';
 import { useQuestions, useQuestionsCatalog, useReloadQuestions } from '../hooks/useQuestionsCatalog';
+import { describeCatalogForProfile } from '../lib/catalogStatus';
 import { getAdminPanelUrl, openAdminPanel } from '../lib/adminUrl';
 import { CATEGORY_LABELS } from '../types';
 
@@ -247,20 +248,13 @@ export function ProfilePage({
 
       <section className="panel panel--soft profile-catalog" aria-label="Каталог вопросов">
         <h2 className="section-title">Каталог</h2>
-        <p className="profile-catalog__meta">
-          {catalogState.status === 'loading' ? (
-            'Обновление…'
-          ) : catalogState.source === 'api' ? (
-            <>
-              Источник: <strong>API</strong> · {total} вопросов (в т.ч. из админки)
-            </>
-          ) : (
-            <>
-              Источник: <strong>встроенный файл</strong> · {total} вопросов. Запусти{' '}
-              <code>npm run dev:api</code> и нажми обновить.
-            </>
-          )}
-        </p>
+        <p className="profile-catalog__meta">{describeCatalogForProfile(catalogState, total)}</p>
+        {catalogState.status !== 'loading' && total === 0 ? (
+          <p className="profile-catalog__hint">
+            Каталог пуст или не загружен. Проверьте интернет, нажмите «Обновить каталог» или добавьте вопросы в
+            админке.
+          </p>
+        ) : null}
         <button type="button" className="btn btn--ghost btn--ghost-inset" onClick={() => void reloadCatalog()}>
           Обновить каталог с сервера
         </button>

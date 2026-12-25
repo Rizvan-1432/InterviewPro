@@ -1,25 +1,43 @@
 import type { ReactNode } from 'react';
 import { useQuestionsState } from '../hooks/useQuestionsCatalog';
+import { CatalogStatusBanner } from './CatalogStatusBanner';
 
-export function QuestionsGate({ children }: { children: ReactNode }) {
+type QuestionsGateProps = {
+  children: ReactNode;
+  onOpenProfile?: () => void;
+};
+
+export function QuestionsGate({ children, onOpenProfile }: QuestionsGateProps) {
   const state = useQuestionsState();
 
-  if (state.status === 'loading') {
+  if (state.status === 'loading' && state.questions.length === 0) {
     return (
-      <div className="empty-panel" style={{ margin: 24 }}>
-        <p className="empty-panel__title">Загрузка вопросов…</p>
-        <p className="empty-panel__text">Подключаемся к API с каталогом вопросов…</p>
+      <div className="empty-panel empty-panel--screen">
+        <p className="empty-panel__title">Загрузка каталога…</p>
+        <p className="empty-panel__text">
+          Подключаемся к API. Если сеть пропадёт, покажем последнюю сохранённую копию вопросов.
+        </p>
+      </div>
+    );
+  }
+
+  if (state.status === 'error' && state.questions.length === 0) {
+    return (
+      <div className="empty-panel empty-panel--screen">
+        <p className="empty-panel__title">Каталог недоступен</p>
+        <p className="empty-panel__text">{state.message}</p>
+        {onOpenProfile ? (
+          <button type="button" className="btn btn--primary btn--shine" onClick={onOpenProfile}>
+            Открыть профиль
+          </button>
+        ) : null}
       </div>
     );
   }
 
   return (
     <>
-      {state.status === 'error' ? (
-        <p className="sr-only" role="status">
-          {state.message}
-        </p>
-      ) : null}
+      <CatalogStatusBanner onOpenProfile={onOpenProfile} />
       {children}
     </>
   );

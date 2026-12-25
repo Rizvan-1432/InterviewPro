@@ -98,7 +98,7 @@ function AppShell() {
 
   return (
       <div className="shell">
-        <QuestionsGate>
+        <QuestionsGate onOpenProfile={() => onTabChange('profile')}>
           <div className="app">
             {tab === 'home' ? (
               <HomePage
