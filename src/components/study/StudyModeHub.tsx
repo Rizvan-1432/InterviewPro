@@ -6,6 +6,7 @@ import {
 } from '../../types/exam';
 import type { StudyModeId } from '../../types/progress';
 import type { WeakTopic } from '../../utils/studyDeck';
+import { ruCount, ruQuestions } from '../../utils/ruPlural';
 
 export type ModeCounts = {
   unlearned: number;
@@ -13,6 +14,7 @@ export type ModeCounts = {
   due: number;
   favorites: number;
   weak: number;
+  mistakes: number;
   total: number;
 };
 
@@ -26,6 +28,7 @@ type StudyModeHubProps = {
   examDifficulty: ExamDifficultyFilter;
   examWholeTimerOn: boolean;
   examWholeMinutes: number;
+  examQuestionSeconds: number;
   examPool: number;
   oralPrepSeconds: number;
   onOralPrepSecondsChange: (value: number) => void;
@@ -36,6 +39,7 @@ type StudyModeHubProps = {
   onExamDifficultyChange: (value: ExamDifficultyFilter) => void;
   onExamWholeTimerOnChange: (value: boolean) => void;
   onExamWholeMinutesChange: (value: number) => void;
+  onExamQuestionSecondsChange: (value: number) => void;
   onStart: (mode: StudyModeId) => void;
 };
 
@@ -82,6 +86,12 @@ const MODES: {
     countKey: 'weak',
   },
   {
+    id: 'mistakes',
+    title: 'Повторить сложные вопросы',
+    text: 'Карточки, где были промахи или оценка «сложно».',
+    countKey: 'mistakes',
+  },
+  {
     id: 'write',
     title: 'Напиши / ответь вслух',
     text: 'Сначала свой ответ, потом сверка и самооценка.',
@@ -108,6 +118,7 @@ export function StudyModeHub({
   examDifficulty,
   examWholeTimerOn,
   examWholeMinutes,
+  examQuestionSeconds,
   examPool,
   oralPrepSeconds,
   onOralPrepSecondsChange,
@@ -118,6 +129,7 @@ export function StudyModeHub({
   onExamDifficultyChange,
   onExamWholeTimerOnChange,
   onExamWholeMinutesChange,
+  onExamQuestionSecondsChange,
   onStart,
 }: StudyModeHubProps) {
   return (
@@ -170,8 +182,15 @@ export function StudyModeHub({
       <section className="study-hub__exam" aria-label="Настройки экзамена">
         <h3 className="study-hub__exam-title">Мини-экзамен</h3>
         <p className="study-hub__exam-meta">
-          Выучено в пуле: <strong>{examPool}</strong> вопр. · в сессии до {Math.min(examSize, examPool)}
-          {examPool === 0 ? ' — сначала отметьте вопросы как выученные в категориях или практике.' : ''}
+          Выучено в пуле: <strong>{ruQuestions(examPool)}</strong>
+          {examPool > 0 ? ` · в сессии до ${Math.min(examSize, examPool)}` : ''}
+          {examPool === 0
+            ? examDifficulty === 'senior'
+              ? ' — нет выученных вопросов уровня Senior. Отметьте такие вопросы как выученные или выберите другой уровень.'
+              : examDifficulty === 'middle_plus'
+                ? ' — нет выученных вопросов уровня Middle или Senior. Отметьте такие вопросы как выученные или выберите другой уровень.'
+                : ' — сначала отметьте вопросы как выученные в категориях или практике.'
+            : ''}
         </p>
         <div className="study-hub__exam-grid">
           <label className="study-hub__field">
@@ -196,6 +215,19 @@ export function StudyModeHub({
               <option value="all">Все уровни</option>
               <option value="middle_plus">Middle+</option>
               <option value="senior">Senior</option>
+            </select>
+          </label>
+          <label className="study-hub__field">
+            Таймер на вопрос
+            <select
+              value={examQuestionSeconds}
+              onChange={(e) => onExamQuestionSecondsChange(Number(e.target.value))}
+              disabled={examWholeTimerOn}
+            >
+              <option value={0}>Без таймера</option>
+              <option value={60}>60 сек</option>
+              <option value={90}>90 сек</option>
+              <option value={120}>120 сек</option>
             </select>
           </label>
         </div>
@@ -253,11 +285,13 @@ export function StudyModeHub({
                 <span className="study-mode-card__title">{mode.title}</span>
                 <span className="study-mode-card__text">{mode.text}</span>
                 {typeof count === 'number' ? (
-                  <span className="study-mode-card__count">{count} карт.</span>
+                  <span className="study-mode-card__count">{ruCount(count, 'карточка', 'карточки', 'карточек')}</span>
                 ) : (
                   <span className="study-mode-card__count">
                     {mode.id === 'exam'
-                      ? `до ${Math.min(examSize, examPool)} вопр.`
+                      ? examPool === 0
+                        ? 'нет вопросов'
+                        : `до ${Math.min(examSize, examPool)} вопр.`
                       : mode.id === 'write' || mode.id === 'oral'
                         ? `до ${writeSize} вопр.`
                         : `до ${writeSize} вопр.`}

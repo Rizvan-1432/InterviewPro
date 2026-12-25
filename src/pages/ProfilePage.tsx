@@ -21,6 +21,8 @@ import { countDue } from '../utils/studyDeck';
 import { ProfileAccountPanel } from '../components/ProfileAccountPanel';
 import { getAdminPanelUrl, openAdminPanel } from '../lib/adminUrl';
 import { CATEGORY_LABELS } from '../types';
+import { ruCount, ruQuestions } from '../utils/ruPlural';
+import { computeCategoryPerformance } from '../lib/categoryPerformance';
 
 export type ProfileAccountSyncProps = {
   syncStatus: string | null;
@@ -39,6 +41,7 @@ type ProfilePageProps = {
   onClear: () => void;
   onRestoreBackup: (backup: ProgressBackupV1) => void;
   accountSync: ProfileAccountSyncProps;
+  onRepeatMistakes: () => void;
 };
 
 function initialsFromName(name: string): string {
@@ -59,6 +62,7 @@ export function ProfilePage({
   onClear,
   onRestoreBackup,
   accountSync,
+  onRepeatMistakes,
 }: ProfilePageProps) {
   const [updateMsg, setUpdateMsg] = useState<string | null>(null);
   const [backupMsg, setBackupMsg] = useState<string | null>(null);
@@ -98,13 +102,18 @@ export function ProfilePage({
   );
 
   const progressEntries = countProgressEntries(progress);
+  const categoryPerformance = useMemo(
+    () => computeCategoryPerformance(questions, progress),
+    [progress, questions],
+  );
+  const weakCount = categoryPerformance.reduce((sum, row) => sum + row.weakQuestionIds.length, 0);
 
   const onExportBackup = () => {
     setBackupMsg(null);
     const backup = buildProgressBackup(progress, name);
     downloadProgressBackup(backup);
     setBackupMsg(
-      `Файл сохранён: ${progressEntries} записей прогресса, имя и «продолжить», если было.`,
+      `Файл сохранён: ${ruCount(progressEntries, 'запись', 'записи', 'записей')} прогресса, имя и «продолжить», если было.`,
     );
   };
 
@@ -131,15 +140,15 @@ export function ProfilePage({
       const replace = mergeWouldReplace(progress);
       const ok = window.confirm(
         replace
-          ? `Заменить текущий прогресс (${progressEntries} записей) на резервную копию (${entries} записей)?`
-          : `Восстановить прогресс из файла (${entries} записей)?`,
+          ? `Заменить текущий прогресс (${ruCount(progressEntries, 'запись', 'записи', 'записей')}) на резервную копию (${ruCount(entries, 'запись', 'записи', 'записей')})?`
+          : `Восстановить прогресс из файла (${ruCount(entries, 'запись', 'записи', 'записей')})?`,
       );
       if (!ok) {
         setBackupMsg('Импорт отменён.');
         return;
       }
       onRestoreBackup(parsed.data);
-      setBackupMsg(`Готово: восстановлено ${entries} записей.`);
+      setBackupMsg(`Готово: восстановлено ${ruCount(entries, 'запись', 'записи', 'записей')}.`);
     } catch {
       setBackupMsg('Не удалось прочитать файл.');
     } finally {
@@ -194,7 +203,7 @@ export function ProfilePage({
           </div>
           <div>
             <p className="profile-progress__stat">
-              <strong>{learned}</strong> из {total} вопросов
+              <strong>{learned}</strong> из {ruQuestions(total)}
             </p>
             <p className="profile-progress__muted">Отмечено как выученное</p>
           </div>
@@ -212,6 +221,45 @@ export function ProfilePage({
       <DailyGoalSettings onChange={() => setGoalTick((t) => t + 1)} />
 
       <StudyStatsPanel stats={studyStats} variant="profile" />
+
+      <section className="profile-weak panel" aria-labelledby="profile-weak-title">
+        <h2 id="profile-weak-title" className="section-title">
+          Слабые места по категориям
+        </h2>
+        <p className="profile-weak__hint">
+          Считаем промахи и оценки «сложно» по уже разобранным карточкам. Точность — доля уверенных ответов.
+        </p>
+        <ul className="progress-list progress-list--cards">
+          {categoryPerformance.map((row) => (
+            <li key={row.id} className="progress-row-card">
+              <span className="progress-row-card__body">
+                <span className="progress-row-card__head">
+                  <span>{row.label}</span>
+                  <span className="progress-row-card__nums">
+                    {row.reviewed === 0 ? 'ещё нет оценок' : `${row.accuracy}% · промахов ${row.misses}`}
+                  </span>
+                </span>
+                <span className="progress-bar progress-bar--thin">
+                  <span className="progress-bar__fill" style={{ width: `${row.accuracy}%` }} />
+                </span>
+              </span>
+            </li>
+          ))}
+        </ul>
+        <button
+          type="button"
+          className="btn btn--primary"
+          disabled={weakCount === 0}
+          onClick={onRepeatMistakes}
+        >
+          Повторить сложные вопросы
+        </button>
+        {weakCount === 0 ? (
+          <p className="profile-weak__hint">Пока нет сложных вопросов — сначала оцените несколько карточек.</p>
+        ) : (
+          <p className="profile-weak__hint">В повторе: {ruQuestions(weakCount)}.</p>
+        )}
+      </section>
 
       <section className="profile-cats" aria-labelledby="profile-cats-title">
         <h2 id="profile-cats-title" className="section-title section-title--home">
@@ -292,7 +340,7 @@ export function ProfilePage({
         </button>
         <p className="profile-catalog__admin-hint">
           Если из приложения не открывается — ссылка в браузере:{' '}
-          <a href={getAdminPanelUrl()} target="_blank" rel="noopener noreferrer">
+          <a className="profile-catalog__admin-url" href={getAdminPanelUrl()} target="_blank" rel="noopener noreferrer">
             {getAdminPanelUrl()}
           </a>
         </p>

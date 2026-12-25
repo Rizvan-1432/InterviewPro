@@ -216,7 +216,15 @@ code {
 
 .admin-access-note a {
   color: var(--accent);
-  word-break: break-all;
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: none;
+}
+
+.admin-access-note__url {
+  display: inline;
+  overflow-wrap: break-word;
+  word-break: keep-all;
 }
 
 .panel__title {
@@ -1085,4 +1093,73 @@ code {
   .panel .row:not(.status-bar) .btn {
     width: 100%;
   }
+
+  .category-counters__table {
+    font-size: 13px;
+  }
+
+  .catalog-import__actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .catalog-import__actions .btn,
+  .catalog-import__mode,
+  .catalog-import__mode select {
+    width: 100%;
+  }
+}
+
+.category-counters__table-wrap {
+  overflow-x: auto;
+  margin-top: 12px;
+}
+
+.category-counters__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.category-counters__table th,
+.category-counters__table td {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.category-counters__row--empty-senior td:nth-child(4) {
+  color: var(--warn);
+  font-weight: 700;
+}
+
+.answer-preview {
+  margin-top: 8px;
+  padding: 12px;
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+
+.answer-preview__title {
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.answer-preview__p {
+  margin: 0 0 8px;
+  white-space: pre-wrap;
+}
+
+.answer-preview__block {
+  margin: 0 0 10px;
+  padding: 10px;
+  overflow-x: auto;
+  border-radius: 8px;
+  background: #111412;
+}
+
+.answer-preview__inline {
+  font-size: 0.92em;
 }

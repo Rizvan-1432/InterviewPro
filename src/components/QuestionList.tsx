@@ -88,7 +88,7 @@ export function QuestionList({
 
       {filtered.length === 0 ? (
         <div className="empty-panel">
-          <p className="empty-panel__text">Ничего не найдено. Сбрось фильтры или измени запрос.</p>
+          <p className="empty-panel__text">Ничего не найдено. Сбросьте фильтры или измените запрос.</p>
         </div>
       ) : (
         <main className="list list--cards">

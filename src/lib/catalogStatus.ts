@@ -1,4 +1,5 @@
 import type { CatalogMeta, QuestionsState } from '../context/questionsContextState';
+import { ruQuestions } from '../utils/ruPlural';
 
 export function formatCatalogSyncedAt(ms: number | null): string {
   if (!ms) return 'неизвестно';
@@ -16,7 +17,7 @@ export function describeCatalogForProfile(state: QuestionsState, total: number):
 
   const meta = state.catalogMeta;
   const synced = formatCatalogSyncedAt(meta.syncedAt);
-  const count = `${total} вопросов`;
+  const count = ruQuestions(total);
 
   if (meta.offline || meta.fromCache) {
     return `Офлайн / кэш · ${count} · сохранено ${synced}`;

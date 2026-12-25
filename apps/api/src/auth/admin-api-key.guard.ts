@@ -9,14 +9,14 @@ export class AdminApiKeyGuard implements CanActivate {
       process.env.ADMIN_API_KEY?.trim() ||
       (isRenderHosted() ? RENDER_DEFAULT_ADMIN_KEY : undefined);
     if (!expected) {
-      throw new UnauthorizedException('ADMIN_API_KEY is not configured on the server');
+      throw new UnauthorizedException('Ключ администратора не настроен на сервере');
     }
 
     const req = context.switchToHttp().getRequest<Request>();
     const key = req.header('x-admin-key')?.trim();
     const expectedTrimmed = expected;
     if (!key || key !== expectedTrimmed) {
-      throw new UnauthorizedException('Invalid admin key');
+      throw new UnauthorizedException('Неверный ключ администратора');
     }
     return true;
   }

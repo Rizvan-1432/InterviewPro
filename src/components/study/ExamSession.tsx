@@ -107,9 +107,31 @@ function ExamCard({
       </div>
 
       {timerOn && wholeExamSecondsLeft == null ? (
-        <p className={timer.left <= 10 ? 'study-timer study-timer--low' : 'study-timer'}>
-          {reveal ? 'Ответ открыт' : `На карточку: ${timer.left} с`}
-        </p>
+        <>
+          <p className={timer.left <= 10 ? 'study-timer study-timer--low' : 'study-timer'}>
+            {reveal ? 'Ответ открыт' : `На карточку: ${timer.left} с`}
+          </p>
+          {!reveal ? (
+            <div
+              className={timer.left <= 10 ? 'exam-countdown exam-countdown--low' : 'exam-countdown'}
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={timerSeconds}
+              aria-valuenow={timer.left}
+              aria-label="Оставшееся время на вопрос"
+            >
+              <span
+                className="exam-countdown__fill"
+                style={{ width: `${Math.max(0, Math.round((timer.left / Math.max(timerSeconds, 1)) * 100))}%` }}
+              />
+            </div>
+          ) : null}
+          {timer.expired && reveal ? (
+            <p className="exam-timeup" role="status">
+              Время вышло — откройте эталон и оцените ответ.
+            </p>
+          ) : null}
+        </>
       ) : null}
 
       <article className="study-card study-card--panel">
@@ -117,7 +139,9 @@ function ExamCard({
           <span className="pill">{CATEGORY_LABELS[item.category]}</span>
           <span className="pill pill--muted">{DIFFICULTY_LABELS[item.difficulty]}</span>
         </div>
-        <h2 className="study-card__q">{item.title}</h2>
+        <div className="study-card__q">
+          <AnswerContent text={item.title} />
+        </div>
         {reveal ? (
           <div className="study-card__a">
             <AnswerContent text={item.answer} />

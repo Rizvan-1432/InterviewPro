@@ -32,19 +32,20 @@ test.beforeEach(async ({ page }) => {
 
 test('категории → вопрос → практика → оценка → due на главной', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Категории', exact: true }).click();
+  await page.getByRole('navigation', { name: 'Главная навигация' }).getByRole('button', { name: 'Категории' }).click();
   await page.getByRole('button', { name: /frontend/i }).click();
+  await page.getByRole('button', { name: /HTML/ }).click();
   await expect(page.getByText('E2E: что такое семантика HTML?')).toBeVisible();
   await page.getByText('E2E: что такое семантика HTML?').click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.getByRole('button', { name: /закрыть/i }).click();
 
-  await page.getByRole('button', { name: 'Практика', exact: true }).click();
+  await page.getByRole('navigation', { name: 'Главная навигация' }).getByRole('button', { name: 'Практика' }).click();
   await page.getByRole('button', { name: 'Только невыученные' }).click();
   await expect(page.getByText('E2E: что такое семантика HTML?')).toBeVisible({ timeout: 15_000 });
   await page.getByRole('button', { name: 'Показать ответ' }).click();
-  await page.getByRole('button', { name: 'Знаю', exact: true }).click();
+  await page.getByRole('button', { name: /^Знаю/ }).click();
 
-  await page.getByRole('button', { name: 'Главная', exact: true }).click();
+  await page.getByRole('navigation', { name: 'Главная навигация' }).getByRole('button', { name: 'Главная' }).click();
   await expect(page.getByText('к повтору', { exact: false }).first()).toBeVisible();
 });

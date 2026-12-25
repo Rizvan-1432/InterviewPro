@@ -13,6 +13,7 @@ import { StudyModeHub } from '../components/study/StudyModeHub';
 import { PageHeader } from '../components/PageHeader';
 import { Screen } from '../components/Screen';
 import { useQuestions } from '../hooks/useQuestionsCatalog';
+import { useBackLayer, useBackNavigation } from '../context/BackNavigationContext';
 import {
   EXAM_SIZE_OPTIONS,
   type ExamDifficultyFilter,
@@ -29,6 +30,7 @@ import {
   countExamPool,
   countFavorites,
 } from '../utils/studyDeck';
+import { collectWeakQuestionIds } from '../lib/categoryPerformance';
 
 type StudySession = {
   mode: StudyModeId;
@@ -105,11 +107,13 @@ export function StudyPage({
   onInitialResumeConsumed,
 }: StudyPageProps) {
   const questions = useQuestions();
+  const { dismissTop } = useBackNavigation();
   const [writeSize, setWriteSize] = useState(10);
   const [examSize, setExamSize] = useState<ExamSizeOption>(10);
   const [examDifficulty, setExamDifficulty] = useState<ExamDifficultyFilter>('all');
   const [examWholeTimerOn, setExamWholeTimerOn] = useState(false);
   const [examWholeMinutes, setExamWholeMinutes] = useState(10);
+  const [examQuestionSeconds, setExamQuestionSeconds] = useState(0);
   const [oralPrepSeconds, setOralPrepSeconds] = useState(120);
   const [timerOn, setTimerOn] = useState(false);
   const [timerSeconds, setTimerSeconds] = useState(60);
@@ -144,6 +148,7 @@ export function StudyPage({
       due: countDue(questions, progress),
       favorites: countFavorites(progress),
       weak: weakPool,
+      mistakes: collectWeakQuestionIds(questions, progress).length,
       total: questions.length,
     };
   }, [questions, progress]);
@@ -243,9 +248,16 @@ export function StudyPage({
     persistStudyProgress(nextSession, 0, []);
   }
 
-  function exit() {
+  const exit = useCallback(() => {
     setSession(null);
-  }
+  }, []);
+
+  const exitFromUi = useCallback(() => {
+    setSession(null);
+    dismissTop();
+  }, [dismissTop]);
+
+  useBackLayer(Boolean(session), exit);
 
   const handleSessionComplete = useCallback(() => {
     clearStudyContinue();
@@ -289,6 +301,7 @@ export function StudyPage({
             examDifficulty={examDifficulty}
             examWholeTimerOn={examWholeTimerOn}
             examWholeMinutes={examWholeMinutes}
+            examQuestionSeconds={examQuestionSeconds}
             examPool={examPool}
             oralPrepSeconds={oralPrepSeconds}
             onOralPrepSecondsChange={setOralPrepSeconds}
@@ -299,6 +312,7 @@ export function StudyPage({
             onExamDifficultyChange={setExamDifficulty}
             onExamWholeTimerOnChange={setExamWholeTimerOn}
             onExamWholeMinutesChange={setExamWholeMinutes}
+            onExamQuestionSecondsChange={setExamQuestionSeconds}
             onStart={start}
           />
         </>
@@ -306,8 +320,8 @@ export function StudyPage({
         <ExamSession
           key={sessionKey}
           deck={session.deck}
-          timerOn={timerOn && !examWholeTimerOn}
-          timerSeconds={timerSeconds}
+          timerOn={examQuestionSeconds > 0 && !examWholeTimerOn}
+          timerSeconds={examQuestionSeconds || timerSeconds}
           wholeExamTimerOn={examWholeTimerOn}
           wholeExamMinutes={examWholeMinutes}
           known={known}
@@ -315,7 +329,7 @@ export function StudyPage({
           onToggleKnown={onToggleKnown}
           onToggleFavorite={onToggleFavorite}
           onRate={onRate}
-          onExit={exit}
+          onExit={exitFromUi}
           initialIndex={cardIndex}
           initialResults={examResults}
           onCardIndexChange={handleExamProgress}
@@ -335,7 +349,7 @@ export function StudyPage({
           sessionTitle={session.sessionTitle}
           onRate={onRate}
           onToggleFavorite={onToggleFavorite}
-          onExit={exit}
+          onExit={exitFromUi}
           initialIndex={cardIndex}
           onCardIndexChange={handleCardIndexChange}
           onSessionComplete={handleSessionComplete}

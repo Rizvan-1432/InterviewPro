@@ -5,6 +5,7 @@ import {
   parseProgressBackup,
   type ProgressBackupV1,
 } from './progressBackup';
+import { ruCount } from '../utils/ruPlural';
 
 const SYNC_META_KEY = 'it-interview.progress-sync-meta';
 
@@ -83,7 +84,7 @@ export function describeReconcile(decision: ReconcileDecision, entries: number):
     case 'pull':
       return 'Загружен более свежий прогресс с сервера.';
     case 'push':
-      return `Отправлено на сервер: ${entries} записей прогресса.`;
+      return `Отправлено на сервер: ${ruCount(entries, 'запись', 'записи', 'записей')} прогресса.`;
     default:
       return 'Локальный и облачный прогресс совпадают.';
   }

@@ -36,6 +36,12 @@
 | `ADMIN_API_KEY` | Свой секрет, напр. `openssl rand -hex 32` — **тот же** вводите в админке |
 | `CORS_ORIGINS` | `https://interviewpro-gamma.vercel.app` (через запятую, если несколько доменов) |
 | `JWT_SECRET` | Свой секрет для входа учеников (`openssl rand -hex 32`). В Blueprint может сгенерироваться автоматически |
+| `OPENAI_API_KEY` | Необязательно. Если задан, `/evaluate-answer` проверяет «Свой ответ» через OpenAI-совместимый API |
+| `OPENAI_BASE_URL` | Необязательно. По умолчанию `https://api.openai.com/v1` |
+| `OPENAI_MODEL` | Необязательно. По умолчанию `gpt-4o-mini` |
+| `PUBLIC_API_URL` | Публичный URL API для OAuth callback, например `https://interviewpro-api-mn9h.onrender.com` |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Необязательно. Без них кнопка Google скрыта |
+| `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | Необязательно. Без них кнопка GitHub скрыта |
 
 Для проверки можно временно:  
 `ADMIN_API_KEY=change-me-local-admin-key` — **только не для публичного продакшена**.

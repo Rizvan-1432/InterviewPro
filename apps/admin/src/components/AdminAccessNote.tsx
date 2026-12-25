@@ -1,4 +1,20 @@
+import type { ReactNode } from 'react';
+
 /** Как установить админку как отдельное PWA. */
+function UrlText({ url }: { url: string }): ReactNode {
+  const parts = url.split(/(?<=[/:?#&=._-])/);
+  return (
+    <>
+      {parts.map((part, index) => (
+        <span key={`${part}-${index}`}>
+          {part}
+          {index < parts.length - 1 ? <wbr /> : null}
+        </span>
+      ))}
+    </>
+  );
+}
+
 export function AdminAccessNote() {
   const appUrl =
     typeof window !== 'undefined'
@@ -23,7 +39,10 @@ export function AdminAccessNote() {
         (отдельно от тренажёра).
       </p>
       <p className="admin__hint">
-        Тренажёр ставится с главной: <a href={appUrl}>{appUrl}</a>
+        Тренажёр ставится с главной:{' '}
+        <a href={appUrl} className="admin-access-note__url">
+          <UrlText url={appUrl} />
+        </a>
       </p>
     </section>
   );

@@ -10,6 +10,7 @@ export type CardProgress = {
   /** Сколько раз отмечали «не знаю» / again. */
   lapses: number;
   lastReviewedAt: number | null;
+  lastGrade?: ReviewGrade | null;
 };
 
 export type ProgressMap = Record<string, CardProgress>;
@@ -21,6 +22,7 @@ export const DEFAULT_CARD_PROGRESS: CardProgress = {
   nextReviewAt: null,
   lapses: 0,
   lastReviewedAt: null,
+  lastGrade: null,
 };
 
 export type StudyModeId =
@@ -32,4 +34,5 @@ export type StudyModeId =
   | 'weak'
   | 'write'
   | 'oral'
-  | 'exam';
+  | 'exam'
+  | 'mistakes';

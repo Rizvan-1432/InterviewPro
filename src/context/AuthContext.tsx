@@ -28,9 +28,15 @@ type AuthContextValue = {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+function readOauthHashToken(): string | null {
+  if (typeof window === 'undefined') return null;
+  const hash = window.location.hash.startsWith('#') ? window.location.hash.slice(1) : '';
+  return new URLSearchParams(hash).get('oauth_token');
+}
+
 function initialAuthLoading(): boolean {
   if (!isAccountsApiAvailable()) return false;
-  return Boolean(loadAuthToken());
+  return Boolean(loadAuthToken() || readOauthHashToken());
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -40,6 +46,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!apiAvailable) return;
+    const hash = window.location.hash.startsWith('#') ? window.location.hash.slice(1) : '';
+    const hashParams = new URLSearchParams(hash);
+    const oauthToken = hashParams.get('oauth_token');
+    if (oauthToken) {
+      saveAuthToken(oauthToken);
+      hashParams.delete('oauth_token');
+      const nextHash = hashParams.toString();
+      window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${nextHash ? `#${nextHash}` : ''}`);
+    }
     const token = loadAuthToken();
     if (!token) return;
     void fetchMe()

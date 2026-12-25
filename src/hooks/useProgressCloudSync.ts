@@ -12,6 +12,7 @@ import {
 } from '../lib/progressCloudSync';
 import type { ProgressBackupV1 } from '../lib/progressBackup';
 import type { ProgressMap } from '../types/progress';
+import { ruCount } from '../utils/ruPlural';
 
 type UseProgressCloudSyncArgs = {
   progress: ProgressMap;
@@ -42,7 +43,9 @@ export function useProgressCloudSync({
       const backup = buildBackupForUpload(progress, profileName);
       const res = await pushRemoteProgress(backup);
       saveSyncMeta(backup.exportedAt, res.updatedAt);
-      setSyncStatus(`Сохранено на сервере · ${countBackupEntries(backup)} записей`);
+      setSyncStatus(
+        `Сохранено на сервере · ${ruCount(countBackupEntries(backup), 'запись', 'записи', 'записей')}`,
+      );
     } catch (e) {
       const msg = e instanceof Error ? e.message : 'Ошибка синхронизации';
       if (msg.includes('401') || msg.includes('авториза') || msg.includes('Сессия')) {
@@ -142,7 +145,7 @@ export function useProgressCloudSync({
       }
       saveSyncMeta(remoteBackup.exportedAt, remote.updatedAt);
       setSyncStatus(
-        `Загружено с сервера: ${countBackupEntries(remoteBackup)} записей (${backupTimestamp(remoteBackup) ? new Date(remoteBackup.exportedAt).toLocaleString('ru-RU') : ''})`,
+        `Загружено с сервера: ${ruCount(countBackupEntries(remoteBackup), 'запись', 'записи', 'записей')} (${backupTimestamp(remoteBackup) ? new Date(remoteBackup.exportedAt).toLocaleString('ru-RU') : ''})`,
       );
     } catch (e) {
       setSyncStatus(e instanceof Error ? e.message : 'Ошибка загрузки');

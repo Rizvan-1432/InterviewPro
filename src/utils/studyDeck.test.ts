@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Question } from '../types';
 import type { ProgressMap } from '../types/progress';
-import { buildStudyDeck, countDue, filterQuestionsByScope } from './studyDeck';
+import { buildStudyDeck, countDue, countExamPool, filterQuestionsByScope } from './studyDeck';
 import { applyReviewGrade } from './spacedRepetition';
 
 const q = (id: string, category: Question['category'] = 'frontend'): Question => ({
@@ -40,6 +40,36 @@ describe('buildStudyDeck', () => {
     };
     const deck = buildStudyDeck(questions, progress, 'exam', { examSize: 10 });
     expect(deck.map((x) => x.id)).toEqual(['a']);
+  });
+
+  it('exam difficulty keeps matching learned questions and does not fall back', () => {
+    const mixed: Question[] = [
+      { ...q('j1'), difficulty: 'junior' },
+      { ...q('j2'), difficulty: 'junior' },
+      { ...q('j3'), difficulty: 'junior' },
+      { ...q('s1'), difficulty: 'senior' },
+    ];
+    const progress: ProgressMap = {
+      j1: applyReviewGrade(undefined, 'good'),
+      j2: applyReviewGrade(undefined, 'good'),
+      j3: applyReviewGrade(undefined, 'good'),
+    };
+
+    expect(countExamPool(mixed, progress, 'senior')).toBe(0);
+    expect(buildStudyDeck(mixed, progress, 'exam', { examSize: 10, examDifficulty: 'senior' })).toEqual(
+      [],
+    );
+
+    const withSenior: ProgressMap = {
+      ...progress,
+      s1: applyReviewGrade(undefined, 'good'),
+    };
+    expect(countExamPool(mixed, withSenior, 'senior')).toBe(1);
+    expect(
+      buildStudyDeck(mixed, withSenior, 'exam', { examSize: 10, examDifficulty: 'senior' }).map(
+        (item) => item.id,
+      ),
+    ).toEqual(['s1']);
   });
 
   it('due mode only includes cards ready for review', () => {

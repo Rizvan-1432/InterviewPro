@@ -58,6 +58,7 @@ const STUDY_MODE_LABELS: Record<StudyModeId, string> = {
   write: 'Свой ответ',
   oral: 'Устное интервью',
   exam: 'Мини-экзамен',
+  mistakes: 'Сложные вопросы',
 };
 
 function readJson<T>(key: string): T | null {

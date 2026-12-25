@@ -50,11 +50,49 @@ export class AuthService {
     if (!user) {
       throw new UnauthorizedException('Неверный email или пароль');
     }
+    if (!user.passwordHash) {
+      throw new UnauthorizedException('Этот аккаунт входит через Google или GitHub');
+    }
     const ok = await bcrypt.compare(dto.password, user.passwordHash);
     if (!ok) {
       throw new UnauthorizedException('Неверный email или пароль');
     }
     return { token: this.signToken(user), user: this.toPublic(user) };
+  }
+
+  async loginWithOAuth(profile: {
+    provider: 'google' | 'github';
+    subject: string;
+    email: string;
+    displayName: string;
+  }): Promise<{ token: string; user: UserPublic }> {
+    const idField = profile.provider === 'google' ? 'googleId' : 'githubId';
+    const existingByProvider = await this.prisma.user.findUnique({
+      where: profile.provider === 'google' ? { googleId: profile.subject } : { githubId: profile.subject },
+    });
+    if (existingByProvider) {
+      return { token: this.signToken(existingByProvider), user: this.toPublic(existingByProvider) };
+    }
+
+    const existingByEmail = await this.prisma.user.findUnique({ where: { email: profile.email } });
+    if (existingByEmail) {
+      const linked = await this.prisma.user.update({
+        where: { id: existingByEmail.id },
+        data: { [idField]: profile.subject },
+      });
+      return { token: this.signToken(linked), user: this.toPublic(linked) };
+    }
+
+    const created = await this.prisma.user.create({
+      data: {
+        email: profile.email,
+        displayName: profile.displayName,
+        passwordHash: null,
+        googleId: profile.provider === 'google' ? profile.subject : null,
+        githubId: profile.provider === 'github' ? profile.subject : null,
+      },
+    });
+    return { token: this.signToken(created), user: this.toPublic(created) };
   }
 
   async me(userId: string): Promise<UserPublic> {

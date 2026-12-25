@@ -5,6 +5,7 @@ import type { StudyDeckScope } from '../types/studyLaunch';
 import { CATEGORY_LABELS, type CategoryId } from '../types';
 import { sortQuestionsByLearningPath } from './questionOrder';
 import { isDue } from './spacedRepetition';
+import { collectWeakQuestionIds } from '../lib/categoryPerformance';
 
 export function filterQuestionsByScope(questions: Question[], scope: StudyDeckScope): Question[] {
   return questions.filter((q) => {
@@ -67,9 +68,7 @@ export function countExamPool(
 ): number {
   const catalog = scope ? filterQuestionsByScope(questions, scope) : questions;
   const learned = catalog.filter((q) => Boolean(progressOf(progress, q.id)?.known));
-  let pool = filterByExamDifficulty(learned, difficulty);
-  if (pool.length < 3) pool = learned;
-  return pool.length;
+  return filterByExamDifficulty(learned, difficulty).length;
 }
 
 export type WeakTopic = {
@@ -154,6 +153,11 @@ export function buildStudyDeck(
     return sortQuestionsByLearningPath(catalog.filter((q) => progressOf(progress, q.id)?.favorite));
   }
 
+  if (mode === 'mistakes') {
+    const weakIds = new Set(collectWeakQuestionIds(catalog, progress));
+    return shuffle(catalog.filter((q) => weakIds.has(q.id)));
+  }
+
   if (mode === 'weak') {
     const weak = computeWeakTopics(catalog, progress, 3);
     const weakIds = new Set(weak.map((w) => w.id));
@@ -170,10 +174,7 @@ export function buildStudyDeck(
   if (mode === 'exam') {
     const difficulty = options?.examDifficulty ?? 'all';
     const learned = catalog.filter((q) => Boolean(progressOf(progress, q.id)?.known));
-    let pool = filterByExamDifficulty(learned, difficulty);
-    if (pool.length < Math.min(examSize, 3)) {
-      pool = filterByExamDifficulty(learned, 'all');
-    }
+    const pool = filterByExamDifficulty(learned, difficulty);
     return shuffle(pool).slice(0, Math.min(examSize, pool.length));
   }
 

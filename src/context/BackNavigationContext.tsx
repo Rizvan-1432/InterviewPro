@@ -13,6 +13,8 @@ type BackNavigationApi = {
   register: (onBack: () => void) => () => void;
   /** Закрытие слоя кнопкой UI — синхронизирует history без повторного вызова onBack. */
   dismissTop: () => void;
+  /** Есть ли активный оверлей/вложенный слой, который должен перехватить Back. */
+  hasLayers: () => boolean;
 };
 
 const BackNavigationContext = createContext<BackNavigationApi | null>(null);
@@ -32,13 +34,6 @@ export function BackNavigationProvider({ children }: { children: ReactNode }) {
   const dismissFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
-    const url = window.location.href;
-    const state = window.history.state as { ipApp?: boolean } | null;
-    if (!state?.ipApp) {
-      window.history.replaceState({ ipApp: true }, '', url);
-    }
-    window.history.pushState({ ipGuard: true }, '', url);
-
     const onPopState = () => {
       if (ignorePopRef.current) {
         ignorePopRef.current = false;
@@ -50,11 +45,7 @@ export function BackNavigationProvider({ children }: { children: ReactNode }) {
         const layer = layers.pop();
         layer?.onBack();
         restoreFocus(layer?.returnFocus ?? null);
-        window.history.pushState({ ipGuard: true }, '', window.location.href);
-        return;
       }
-
-      window.history.pushState({ ipGuard: true }, '', window.location.href);
     };
 
     window.addEventListener('popstate', onPopState);
@@ -68,7 +59,11 @@ export function BackNavigationProvider({ children }: { children: ReactNode }) {
     };
 
     layersRef.current.push(entry);
-    window.history.pushState({ ipLayer: layersRef.current.length }, '', window.location.href);
+    window.history.pushState(
+      { ipLayer: layersRef.current.length, ipOverlay: true },
+      '',
+      window.location.href,
+    );
 
     return () => {
       const idx = layersRef.current.indexOf(entry);
@@ -78,10 +73,9 @@ export function BackNavigationProvider({ children }: { children: ReactNode }) {
 
   const dismissTop = useCallback(() => {
     const layer = layersRef.current.at(-1);
-    if (layer) {
-      dismissFocusRef.current = layer.returnFocus;
-      layersRef.current.pop();
-    }
+    if (!layer) return;
+    dismissFocusRef.current = layer.returnFocus;
+    layersRef.current.pop();
     ignorePopRef.current = true;
     window.history.back();
     queueMicrotask(() => {
@@ -90,7 +84,12 @@ export function BackNavigationProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  const value = useMemo(() => ({ register, dismissTop }), [dismissTop, register]);
+  const hasLayers = useCallback(() => layersRef.current.length > 0, []);
+
+  const value = useMemo(
+    () => ({ register, dismissTop, hasLayers }),
+    [dismissTop, hasLayers, register],
+  );
 
   return (
     <BackNavigationContext.Provider value={value}>{children}</BackNavigationContext.Provider>

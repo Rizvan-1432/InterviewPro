@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useScrollToTop } from '../../lib/scrollAppToTop';
 import type { Question } from '../../types';
 import type { ReviewGrade, StudyModeId } from '../../types/progress';
@@ -8,6 +8,10 @@ import { FRAMEWORK_LABELS } from '../../constants/frameworkSubcategories';
 import { useAnswerTimer } from '../../hooks/useAnswerTimer';
 import { formatIntervalHint } from '../../utils/spacedRepetition';
 import { AnswerContent } from '../AnswerContent';
+import { VoiceDictationButton } from '../VoiceDictationButton';
+import { AnswerCheckPanel } from '../AnswerCheckPanel';
+import { checkAnswerLocally, isAnswerCheckResult, type AnswerCheckResult } from '../../lib/answerCheck';
+import { evaluateAnswerRemote } from '../../lib/authApi';
 
 type StudyCardSessionProps = {
   mode: StudyModeId;
@@ -54,6 +58,7 @@ const MODE_TITLE: Partial<Record<StudyModeId, string>> = {
   weak: 'Слабые темы',
   write: 'Свой ответ',
   oral: 'Устное интервью',
+  mistakes: 'Сложные вопросы',
 };
 
 type CardBodyProps = {
@@ -84,8 +89,33 @@ function CardBody({
   const [reveal, setReveal] = useState(false);
   const [draft, setDraft] = useState('');
   const [rating, setRating] = useState<ReviewGrade | null>(null);
+  const [check, setCheck] = useState<AnswerCheckResult | null>(null);
+  const [checkingAi, setCheckingAi] = useState(false);
+  const actionsRef = useRef<HTMLDivElement>(null);
 
-  const openAnswer = useCallback(() => setReveal(true), []);
+  const openAnswer = useCallback(() => {
+    setReveal(true);
+    if (!writeMode) return;
+    const local = checkAnswerLocally(draft, item.answer, item.title);
+    setCheck(local);
+    setCheckingAi(true);
+    void evaluateAnswerRemote({ question: item.title, reference: item.answer, draft })
+      .then((remote) => {
+        if (remote && isAnswerCheckResult(remote)) {
+          setCheck({ ...remote, source: 'ai' });
+        }
+      })
+      .finally(() => setCheckingAi(false));
+  }, [draft, item.answer, item.title, writeMode]);
+
+  useEffect(() => {
+    if (!reveal) return;
+    const node = actionsRef.current;
+    if (!node) return;
+    window.requestAnimationFrame(() => {
+      node.scrollIntoView({ block: 'end', inline: 'nearest', behavior: 'auto' });
+    });
+  }, [check, reveal]);
 
   const submitGrade = useCallback(
     (grade: ReviewGrade) => {
@@ -143,7 +173,9 @@ function CardBody({
           ) : null}
           <span className="pill pill--muted">{DIFFICULTY_LABELS[item.difficulty]}</span>
         </div>
-        <h2 className="study-card__q">{item.title}</h2>
+        <div className="study-card__q">
+          <AnswerContent text={item.title} />
+        </div>
 
         {writeMode && !reveal ? (
           <label className="study-write">
@@ -154,6 +186,9 @@ function CardBody({
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               placeholder="Ключевые тезисы ответа…"
+            />
+            <VoiceDictationButton
+              onTranscript={(text) => setDraft((prev) => (prev.trim() ? `${prev.trim()} ${text}` : text))}
             />
           </label>
         ) : null}
@@ -166,10 +201,10 @@ function CardBody({
                 <p className="study-write-compare__text">{draft.trim()}</p>
               </div>
             ) : null}
+            {writeMode && check ? <AnswerCheckPanel result={check} checking={checkingAi} /> : null}
             {writeMode ? (
               <p className="study-write-compare__hint">
-                Сравните черновик с эталоном — автоматической проверки нет, выберите честную самооценку
-                ниже.
+                Проверка подсказывает покрытие эталона, но итоговую самооценку выбираете вы.
               </p>
             ) : null}
             <p className="study-card__a-label">Эталонный ответ</p>
@@ -200,7 +235,7 @@ function CardBody({
         )}
       </article>
 
-      <div className="study-actions study-actions--stack">
+      <div ref={actionsRef} className="study-actions study-actions--stack">
         {!reveal ? (
           <button type="button" className="btn btn--primary btn--shine" onClick={openAnswer}>
             {oralMode ? 'Закончить ответ' : writeMode ? 'Сверить с эталоном' : 'Показать ответ'}

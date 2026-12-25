@@ -1,5 +1,6 @@
 import type { DailyGoalSnapshot } from '../lib/dailyGoal';
 import type { StudyModeId } from '../types/progress';
+import { ruCount, ruGrades } from '../utils/ruPlural';
 
 type DailyGoalCardProps = {
   goal: DailyGoalSnapshot;
@@ -39,7 +40,7 @@ export function DailyGoalCard({ goal, onGoStudy }: DailyGoalCardProps) {
           {extraToday > 0 ? (
             <>
               {' '}
-              — сегодня <strong>{today}</strong> оценок (+{extraToday} сверх цели).
+              — сегодня <strong>{ruGrades(today)}</strong> (+{extraToday} сверх цели).
             </>
           ) : (
             ' — отличная дисциплина.'
@@ -48,8 +49,7 @@ export function DailyGoalCard({ goal, onGoStudy }: DailyGoalCardProps) {
         </p>
       ) : (
         <p className="daily-goal__text">
-          Ещё <strong>{remaining}</strong> {remaining === 1 ? 'карточка' : remaining < 5 ? 'карточки' : 'карточек'}{' '}
-          в практике до цели.
+          Ещё <strong>{ruCount(remaining, 'карточка', 'карточки', 'карточек')}</strong> в практике до цели.
         </p>
       )}
       <button
